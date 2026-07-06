@@ -7,7 +7,8 @@ import { SEKSI_UJI } from '@/lib/inspeksi/form-items';
 import type { InspeksiDetailDto, InspeksiItemDto } from '@/lib/types';
 import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { StatusBadge, Badge } from '@/components/ui/badge';
-import { LoadingState, ErrorState } from '@/components/ui/states';
+import { ErrorState } from '@/components/ui/states';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import {
   LABEL_SANKSI,
   LABEL_LOKASI_TIPE,
@@ -57,7 +58,7 @@ function SelIsian({ item }: { item: InspeksiItemDto | undefined }) {
 export function DetailInspeksi({ id, aksi }: { id: string; aksi?: (data: InspeksiDetailDto) => React.ReactNode }) {
   const { data, isLoading, isError, refetch } = useInspeksiDetail(id);
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !data) return <ErrorState onRetry={() => refetch()} />;
 
   const itemByKode = new Map(data.items.map((item) => [item.itemKode, item]));

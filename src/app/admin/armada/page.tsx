@@ -12,7 +12,8 @@ import { Badge, DokumenBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FormKendaraanDialog } from '@/components/armada/form-kendaraan-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -107,7 +108,7 @@ export default function ManajemenArmadaPage() {
         </div>
 
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError || !data ? (
           <ErrorState onRetry={() => refetch()} />
         ) : data.length === 0 ? (
@@ -116,7 +117,51 @@ export default function ManajemenArmadaPage() {
             description="Daftarkan bus pertama untuk mulai melakukan inspeksi."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Layar kecil: kartu */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {data.map((k) => (
+                <div key={k.id} className="flex items-start justify-between gap-3 px-4 py-3.5">
+                  <Link href={`/admin/armada/${k.id}`} className="min-w-0">
+                    <p className="font-mono text-sm font-bold text-slate-900">{k.nomorPolisi}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {k.namaPO} · {k.merk} {k.model} ({k.tahun})
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">STUK</span>
+                      <DokumenBadge status={statusStuk(k)} />
+                      <Badge tone={k.status === 'AKTIF' ? 'green' : 'slate'}>
+                        {k.status === 'AKTIF' ? 'Armada Aktif' : 'Nonaktif'}
+                      </Badge>
+                    </div>
+                  </Link>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${k.nomorPolisi}`}
+                      onClick={() => {
+                        setDipilih(k);
+                        setFormOpen(true);
+                      }}
+                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-primary-50 hover:text-primary-700"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus ${k.nomorPolisi}`}
+                      onClick={() => setHapusTarget(k)}
+                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Layar lebar: tabel */}
+            <div className="hidden overflow-x-auto md:block">
             <Table>
               <THead>
                 <Th>Kode</Th>
@@ -189,7 +234,8 @@ export default function ManajemenArmadaPage() {
                 ))}
               </TBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
       </Card>
 

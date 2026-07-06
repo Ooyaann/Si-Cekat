@@ -41,7 +41,7 @@ export const GET = handleApi(async (req) => {
     db.inspeksi.count({ where }),
     db.inspeksi.findMany({
       where,
-      orderBy: { waktuSubmit: 'desc' },
+      orderBy: query.sort === 'skor' ? { skorPersen: query.arah } : { waktuSubmit: query.arah },
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
       select: {

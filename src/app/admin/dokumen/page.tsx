@@ -7,7 +7,8 @@ import { Card } from '@/components/ui/card';
 import { DokumenBadge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/input';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { LABEL_JENIS_DOKUMEN, formatTanggal } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -62,14 +63,41 @@ export default function PelacakDokumenPage() {
         </div>
 
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError || !data ? (
           <ErrorState onRetry={() => refetch()} />
         ) : tab === 'kendaraan' ? (
           dokKendaraan.length === 0 ? (
             <EmptyState title="Tidak ada dokumen dengan status tersebut" />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* Layar kecil: kartu */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {dokKendaraan.map((d) => (
+                <div key={d.id} className="flex items-start justify-between gap-3 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-bold text-slate-900">{d.nomorPolisi}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {LABEL_JENIS_DOKUMEN[d.jenis]} · {d.nomor ?? 'nomor belum diisi'}
+                    </p>
+                    <p className="tnum text-xs text-slate-500">s.d. {formatTanggal(d.berlakuSampai)}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <DokumenBadge status={d.status} />
+                    <p
+                      className={cn(
+                        'tnum mt-1 text-[11px] font-semibold',
+                        d.sisaHari !== null && d.sisaHari <= 0 ? 'text-red-700' : 'text-slate-500',
+                      )}
+                    >
+                      {d.sisaHari === null ? '—' : d.sisaHari <= 0 ? `${-d.sisaHari} hari lewat` : `${d.sisaHari} hari`}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {/* Layar lebar: tabel */}
+            <div className="hidden overflow-x-auto md:block">
               <Table>
                 <THead>
                   <Th>Armada</Th>
@@ -109,11 +137,39 @@ export default function PelacakDokumenPage() {
                 </TBody>
               </Table>
             </div>
+            </>
           )
         ) : dokSim.length === 0 ? (
           <EmptyState title="Tidak ada SIM dengan status tersebut" />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Layar kecil: kartu */}
+          <div className="divide-y divide-slate-100 md:hidden">
+            {dokSim.map((d) => (
+              <div key={d.supirId} className="flex items-start justify-between gap-3 px-4 py-3.5">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900">{d.nama}</p>
+                  <p className="mt-0.5 font-mono text-xs text-slate-500">
+                    {d.nomorSIM} · {d.tipeSIM}
+                  </p>
+                  <p className="tnum text-xs text-slate-500">s.d. {formatTanggal(d.berlakuSampai)}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <DokumenBadge status={d.status} />
+                  <p
+                    className={cn(
+                      'tnum mt-1 text-[11px] font-semibold',
+                      d.sisaHari !== null && d.sisaHari <= 0 ? 'text-red-700' : 'text-slate-500',
+                    )}
+                  >
+                    {d.sisaHari === null ? '—' : d.sisaHari <= 0 ? `${-d.sisaHari} hari lewat` : `${d.sisaHari} hari`}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Layar lebar: tabel */}
+          <div className="hidden overflow-x-auto md:block">
             <Table>
               <THead>
                 <Th>Supir</Th>
@@ -153,6 +209,7 @@ export default function PelacakDokumenPage() {
               </TBody>
             </Table>
           </div>
+          </>
         )}
       </Card>
     </>

@@ -5,7 +5,9 @@ import { AlertTriangle, Bus, ChevronRight, ClipboardPlus } from 'lucide-react';
 import { useInspeksiList, useMe } from '@/hooks/queries';
 import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { StatusBadge, DokumenBadge } from '@/components/ui/badge';
-import { LoadingState, EmptyState } from '@/components/ui/states';
+import { EmptyState } from '@/components/ui/states';
+import { DetailSkeleton } from '@/components/ui/skeleton';
+import { BannerDraft } from '@/components/inspeksi/banner-draft';
 import { formatTanggal, formatWaktu } from '@/lib/format';
 
 const MS_PER_HARI = 1000 * 60 * 60 * 24;
@@ -14,7 +16,7 @@ export default function DashboardSupirPage() {
   const { data: me, isLoading } = useMe();
   const { data: riwayat } = useInspeksiList({ page: 1, pageSize: 3 });
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
 
   const supir = me?.supir;
   const bus = supir?.kendaraanAktif;
@@ -24,6 +26,8 @@ export default function DashboardSupirPage() {
 
   return (
     <div className="space-y-4">
+      <BannerDraft />
+
       {/* Sapaan + CTA */}
       <Card className="overflow-hidden">
         <div className="bg-primary-950 p-5 text-white">

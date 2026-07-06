@@ -19,7 +19,8 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/input';
 import { Dialog } from '@/components/ui/dialog';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
 import { formatTanggal } from '@/lib/format';
@@ -96,7 +97,7 @@ export default function LogPerbaikanPage() {
         </div>
 
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError || !data ? (
           <ErrorState onRetry={() => refetch()} />
         ) : data.length === 0 ? (
@@ -105,7 +106,52 @@ export default function LogPerbaikanPage() {
             description="Catat tindakan perbaikan untuk armada berstatus peringatan atau tidak layak."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Layar kecil: kartu */}
+          <div className="divide-y divide-slate-100 md:hidden">
+            {data.map((p) => (
+              <div key={p.id} className="px-4 py-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-900">{p.deskripsi}</p>
+                  <Badge tone={p.status === 'SELESAI' ? 'green' : 'amber'}>
+                    {p.status === 'SELESAI' ? 'Selesai' : 'Menunggu'}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  <span className="font-mono font-semibold">{p.kendaraan.nomorPolisi}</span> · {p.kendaraan.namaPO}
+                  {p.itemKode && <span className="font-mono"> · {p.itemKode}</span>}
+                </p>
+                <div className="mt-2 flex items-center justify-between">
+                  <p className="text-[11px] text-slate-400">
+                    dicatat {formatTanggal(p.createdAt)}
+                    {p.tanggalSelesai && ` · selesai ${formatTanggal(p.tanggalSelesai)}`}
+                  </p>
+                  <div className="flex gap-1">
+                    {p.status === 'MENUNGGU' && (
+                      <button
+                        type="button"
+                        aria-label="Tandai selesai"
+                        onClick={() => tandaiSelesai(p)}
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-green-50 hover:text-green-700"
+                      >
+                        <CheckCircle2 className="size-4" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Hapus log"
+                      onClick={() => setHapusTarget(p)}
+                      className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Layar lebar: tabel */}
+          <div className="hidden overflow-x-auto md:block">
             <Table>
               <THead>
                 <Th>Armada</Th>
@@ -181,6 +227,7 @@ export default function LogPerbaikanPage() {
               </TBody>
             </Table>
           </div>
+          </>
         )}
       </Card>
 

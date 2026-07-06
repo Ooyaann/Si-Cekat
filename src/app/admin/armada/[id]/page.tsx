@@ -10,7 +10,8 @@ import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { Badge, DokumenBadge, StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import { FormKendaraanDialog } from '@/components/armada/form-kendaraan-dialog';
 import { LABEL_JENIS_DOKUMEN, formatTanggal } from '@/lib/format';
 
@@ -39,7 +40,7 @@ export default function DetailArmadaPage({ params }: { params: Promise<{ id: str
   const { data, isLoading, isError, refetch } = useKendaraanDetail(id);
   const [editOpen, setEditOpen] = useState(false);
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !data) return <ErrorState onRetry={() => refetch()} />;
 
   const kendaraan = data as unknown as KendaraanDto & {

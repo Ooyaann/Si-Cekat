@@ -1,11 +1,50 @@
 'use client';
 
 import { useState } from 'react';
-import { KeyRound } from 'lucide-react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { api, ApiFetchError } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
+
+/** Input password dengan tombol lihat/sembunyikan. */
+function InputRahasia({
+  id,
+  value,
+  onChange,
+  numeric,
+  autoComplete,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  numeric: boolean;
+  autoComplete: string;
+}) {
+  const [lihat, setLihat] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        type={lihat ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        inputMode={numeric ? 'numeric' : undefined}
+        className="pr-11"
+        required
+      />
+      <button
+        type="button"
+        onClick={() => setLihat((v) => !v)}
+        aria-label={lihat ? 'Sembunyikan' : 'Lihat'}
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:text-slate-600"
+      >
+        {lihat ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
+      </button>
+    </div>
+  );
+}
 
 /** Form ganti password (admin) / PIN (supir) milik sendiri. */
 export function FormGantiPassword({ modeSupir }: { modeSupir: boolean }) {
@@ -47,15 +86,7 @@ export function FormGantiPassword({ modeSupir }: { modeSupir: boolean }) {
         </p>
       )}
       <Field label={`${label} Saat Ini`} htmlFor="pw-lama" required>
-        <Input
-          id="pw-lama"
-          type="password"
-          value={lama}
-          onChange={(e) => setLama(e.target.value)}
-          autoComplete="current-password"
-          inputMode={modeSupir ? 'numeric' : undefined}
-          required
-        />
+        <InputRahasia id="pw-lama" value={lama} onChange={setLama} numeric={modeSupir} autoComplete="current-password" />
       </Field>
       <Field
         label={`${label} Baru`}
@@ -63,25 +94,15 @@ export function FormGantiPassword({ modeSupir }: { modeSupir: boolean }) {
         required
         hint={modeSupir ? '4-6 digit angka' : 'Minimal 6 karakter'}
       >
-        <Input
-          id="pw-baru"
-          type="password"
-          value={baru}
-          onChange={(e) => setBaru(e.target.value)}
-          autoComplete="new-password"
-          inputMode={modeSupir ? 'numeric' : undefined}
-          required
-        />
+        <InputRahasia id="pw-baru" value={baru} onChange={setBaru} numeric={modeSupir} autoComplete="new-password" />
       </Field>
       <Field label={`Konfirmasi ${label} Baru`} htmlFor="pw-konfirmasi" required>
-        <Input
+        <InputRahasia
           id="pw-konfirmasi"
-          type="password"
           value={konfirmasi}
-          onChange={(e) => setKonfirmasi(e.target.value)}
+          onChange={setKonfirmasi}
+          numeric={modeSupir}
           autoComplete="new-password"
-          inputMode={modeSupir ? 'numeric' : undefined}
-          required
         />
       </Field>
       <Button type="submit" loading={loading}>

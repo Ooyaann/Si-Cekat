@@ -12,7 +12,8 @@ import { Card } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/input';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 
@@ -110,7 +111,7 @@ export default function LaporanBerkalaPage() {
         </div>
 
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError || !data ? (
           <ErrorState onRetry={() => refetch()} />
         ) : rows.length === 0 ? (

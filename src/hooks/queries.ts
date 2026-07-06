@@ -118,6 +118,8 @@ export interface InspeksiFilter {
   supirId?: string;
   kendaraanId?: string;
   q?: string;
+  sort?: 'waktu' | 'skor';
+  arah?: 'asc' | 'desc';
 }
 
 export function useInspeksiList(filter: InspeksiFilter = {}) {

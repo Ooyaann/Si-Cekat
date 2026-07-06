@@ -4,7 +4,8 @@ import { useMe } from '@/hooks/queries';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { LoadingState, ErrorState } from '@/components/ui/states';
+import { ErrorState } from '@/components/ui/states';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import { FormGantiPassword } from '@/components/akun/form-ganti-password';
 import { formatTanggal } from '@/lib/format';
 
@@ -20,7 +21,7 @@ function Baris({ label, value }: { label: string; value: React.ReactNode }) {
 export default function ProfilSupirPage() {
   const { data, isLoading, isError, refetch } = useMe();
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !data || !data.supir) return <ErrorState onRetry={() => refetch()} />;
 
   const supir = data.supir;

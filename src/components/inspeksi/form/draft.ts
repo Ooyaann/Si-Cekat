@@ -29,7 +29,23 @@ export interface DraftInspeksi {
   isian: Record<string, IsianItem>;
 }
 
-const KUNCI_DRAFT = 'sicekat_draft_inspeksi_v2';
+export const KUNCI_DRAFT = 'sicekat_draft_inspeksi_v2';
+
+/** Apakah ada draft berisi isian yang tersimpan di perangkat ini. */
+export function adaDraftTersimpan(): boolean {
+  try {
+    const raw = localStorage.getItem(KUNCI_DRAFT);
+    if (!raw) return false;
+    const draft = JSON.parse(raw) as DraftInspeksi;
+    return draft.langkah > 1 || !!draft.kendaraanId || Object.keys(draft.isian ?? {}).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function hapusDraftTersimpan(): void {
+  localStorage.removeItem(KUNCI_DRAFT);
+}
 
 function draftBaru(): DraftInspeksi {
   return {

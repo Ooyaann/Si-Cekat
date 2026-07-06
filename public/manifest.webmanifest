@@ -1,0 +1,31 @@
+{
+  "name": "SI-CEKAT — Sistem Informasi Cek Kelaikan Angkutan Transportasi",
+  "short_name": "SI-CEKAT",
+  "description": "Inspeksi keselamatan armada bus (ramp check) secara digital, transparan, dan real-time.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#152740",
+  "theme_color": "#152740",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

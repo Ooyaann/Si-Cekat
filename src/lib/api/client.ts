@@ -29,6 +29,11 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   }
 
   if (!res.ok || !payload.ok) {
+    // Sesi kedaluwarsa di tengah pemakaian -> beri tahu app agar menampilkan
+    // dialog login ulang (draft form tetap aman di perangkat)
+    if (res.status === 401 && !url.startsWith('/api/auth/')) {
+      window.dispatchEvent(new Event('sicekat:sesi-berakhir'));
+    }
     throw new ApiFetchError(res.status, payload.error ?? 'Terjadi kesalahan', payload.details);
   }
   return payload.data as T;

@@ -22,6 +22,7 @@ import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/input';
 import { LoadingState } from '@/components/ui/states';
+import { useToast } from '@/components/ui/toast';
 import { useDraftInspeksi, bisaLanjut, itemBelumLengkap, type DraftInspeksi, type IsianItem } from '@/components/inspeksi/form/draft';
 import { ItemInput } from '@/components/inspeksi/form/item-input';
 import { SignatureCanvas } from '@/components/inspeksi/form/signature-canvas';
@@ -37,6 +38,8 @@ export default function InspeksiBaruPage() {
   const [error, setError] = useState('');
   const [setuju, setSetuju] = useState(false);
   const [hasil, setHasil] = useState<HasilSubmitInspeksi | null>(null);
+  const [sorot, setSorot] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const kendaraan = useMemo(
     () => (kendaraanList ?? []).find((k) => k.id === draft.kendaraanId),
@@ -82,6 +85,36 @@ export default function InspeksiBaruPage() {
 
   const lanjutOk = bisaLanjut(draft.langkah, draft);
 
+  /** Lanjut bila lengkap; bila belum, gulir & sorot item pertama yang kosong. */
+  const lanjut = () => {
+    if (lanjutOk) {
+      ubah({ langkah: draft.langkah + 1 });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (draft.langkah >= 2 && draft.langkah <= 4) {
+      const seksi = (['I', 'II', 'III'] as const)[draft.langkah - 2];
+      const belum = itemBelumLengkap(seksi, draft)[0];
+      if (belum) {
+        document
+          .getElementById(`item-${belum.kode}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setSorot(belum.kode);
+        setTimeout(() => setSorot(null), 1800);
+      }
+      toast('peringatan', 'Masih ada parameter yang belum lengkap');
+    } else if (draft.langkah === 1) {
+      toast('peringatan', 'Pilih bus dan isi nama lokasi terlebih dahulu');
+    } else {
+      toast('peringatan', 'Tanda tangan wajib diisi sebelum lanjut');
+    }
+  };
+
+  const kembali = () => {
+    ubah({ langkah: draft.langkah - 1 });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="space-y-4">
       <StepIndicator aktif={draft.langkah} />
@@ -89,9 +122,9 @@ export default function InspeksiBaruPage() {
       {draft.langkah === 1 && (
         <LangkahKendaraan draft={draft} ubah={ubah} kendaraanList={kendaraanList ?? []} />
       )}
-      {draft.langkah === 2 && <LangkahSeksi seksi="I" draft={draft} ubahIsian={ubahIsian} />}
-      {draft.langkah === 3 && <LangkahSeksi seksi="II" draft={draft} ubahIsian={ubahIsian} />}
-      {draft.langkah === 4 && <LangkahSeksi seksi="III" draft={draft} ubahIsian={ubahIsian} />}
+      {draft.langkah === 2 && <LangkahSeksi seksi="I" draft={draft} ubahIsian={ubahIsian} sorot={sorot} />}
+      {draft.langkah === 3 && <LangkahSeksi seksi="II" draft={draft} ubahIsian={ubahIsian} sorot={sorot} />}
+      {draft.langkah === 4 && <LangkahSeksi seksi="III" draft={draft} ubahIsian={ubahIsian} sorot={sorot} />}
       {draft.langkah === 5 && <LangkahFinalisasi draft={draft} ubah={ubah} />}
       {draft.langkah === 6 && (
         <LangkahReview
@@ -103,10 +136,10 @@ export default function InspeksiBaruPage() {
         />
       )}
 
-      {/* Navigasi langkah */}
-      <div className="flex items-center justify-between gap-3">
+      {/* Navigasi langkah — sticky agar selalu terjangkau ibu jari */}
+      <div className="sticky bottom-[92px] z-10 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-3 py-2.5 shadow-lg shadow-slate-900/5 backdrop-blur-sm">
         {draft.langkah > 1 ? (
-          <Button variant="secondary" onClick={() => ubah({ langkah: draft.langkah - 1 })}>
+          <Button variant="secondary" onClick={kembali}>
             <ArrowLeft className="size-4" /> Kembali
           </Button>
         ) : (
@@ -114,7 +147,7 @@ export default function InspeksiBaruPage() {
         )}
 
         {draft.langkah < 6 ? (
-          <Button onClick={() => ubah({ langkah: draft.langkah + 1 })} disabled={!lanjutOk}>
+          <Button onClick={lanjut} className={cn(!lanjutOk && 'opacity-70')}>
             Lanjut <ArrowRight className="size-4" />
           </Button>
         ) : (
@@ -123,12 +156,6 @@ export default function InspeksiBaruPage() {
           </Button>
         )}
       </div>
-
-      {!lanjutOk && draft.langkah >= 2 && draft.langkah <= 4 && (
-        <p className="text-center text-xs font-medium text-amber-700">
-          Lengkapi semua parameter pada seksi ini untuk melanjutkan.
-        </p>
-      )}
     </div>
   );
 }
@@ -226,10 +253,12 @@ function LangkahSeksi({
   seksi,
   draft,
   ubahIsian,
+  sorot,
 }: {
   seksi: SeksiKode;
   draft: DraftInspeksi;
   ubahIsian: (kode: string, patch: IsianItem) => void;
+  sorot: string | null;
 }) {
   const seksiDef = SEKSI_UJI.find((s) => s.kode === seksi)!;
   const semuaItem = seksiDef.kelompok.flatMap((k) => k.items);
@@ -263,7 +292,14 @@ function LangkahSeksi({
           )}
           <div className="divide-y divide-slate-100">
             {kelompok.items.map((item) => (
-              <div key={item.kode} className="space-y-2.5 px-5 py-4">
+              <div
+                key={item.kode}
+                id={`item-${item.kode}`}
+                className={cn(
+                  'space-y-2.5 px-5 py-4 transition-shadow',
+                  sorot === item.kode && 'rounded-lg ring-2 ring-inset ring-amber-400',
+                )}
+              >
                 <div>
                   <p className="text-sm font-semibold text-slate-800">{item.label}</p>
                   <p className="font-mono text-[11px] text-slate-400">{item.kode}</p>

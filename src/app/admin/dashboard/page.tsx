@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import {
   Bus,
   CheckCircle2,
@@ -21,10 +22,17 @@ import { Card, CardHeader, CardBody } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/input';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import { formatTanggal, formatWaktu } from '@/lib/format';
 
 const WARNA_STATUS = { LAYAK: '#16a34a', PERINGATAN: '#d97706', TIDAK_LAYAK: '#dc2626' };
+
+const grid = { tampil: { transition: { staggerChildren: 0.055 } } };
+const item = {
+  sembunyi: { opacity: 0, y: 14 },
+  tampil: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 380, damping: 30 } },
+};
 
 export default function DashboardAdminPage() {
   const [hari, setHari] = useState(30);
@@ -47,76 +55,98 @@ export default function DashboardAdminPage() {
       />
 
       {isLoading ? (
-        <LoadingState />
+        <DashboardSkeleton />
       ) : isError || !stat ? (
         <ErrorState onRetry={() => refetch()} />
       ) : (
         <div className="space-y-5">
           {/* KPI utama */}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-            <StatCard
-              label="Total Inspeksi"
-              value={stat.inspeksi.total}
-              detail={`${stat.inspeksi.hariIni} inspeksi hari ini`}
-              icon={<ClipboardList />}
-              accent="blue"
-            />
-            <StatCard
-              label="Layak Jalan"
-              value={stat.inspeksi.layak}
-              detail={persen(stat.inspeksi.layak, stat.inspeksi.total)}
-              icon={<CheckCircle2 />}
-              accent="green"
-            />
-            <StatCard
-              label="Peringatan"
-              value={stat.inspeksi.peringatan}
-              detail={persen(stat.inspeksi.peringatan, stat.inspeksi.total)}
-              icon={<TriangleAlert />}
-              accent="amber"
-            />
-            <StatCard
-              label="Tidak Layak"
-              value={stat.inspeksi.tidakLayak}
-              detail={persen(stat.inspeksi.tidakLayak, stat.inspeksi.total)}
-              icon={<XCircle />}
-              accent="red"
-            />
-            <StatCard
-              label="Rata-rata Skor"
-              value={`${stat.inspeksi.rataSkor}%`}
-              detail="skor kepatuhan"
-              icon={<Gauge />}
-              accent="blue"
-            />
-          </div>
+          <motion.div
+            variants={grid}
+            initial="sembunyi"
+            animate="tampil"
+            className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+          >
+            <motion.div variants={item}>
+              <StatCard
+                label="Total Inspeksi"
+                angka={stat.inspeksi.total}
+                detail={`${stat.inspeksi.hariIni} inspeksi hari ini`}
+                icon={<ClipboardList />}
+                accent="blue"
+                tren={stat.tren.map((t) => t.LAYAK + t.PERINGATAN + t.TIDAK_LAYAK)}
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Layak Jalan"
+                angka={stat.inspeksi.layak}
+                detail={persen(stat.inspeksi.layak, stat.inspeksi.total)}
+                icon={<CheckCircle2 />}
+                accent="green"
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Peringatan"
+                angka={stat.inspeksi.peringatan}
+                detail={persen(stat.inspeksi.peringatan, stat.inspeksi.total)}
+                icon={<TriangleAlert />}
+                accent="amber"
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Tidak Layak"
+                angka={stat.inspeksi.tidakLayak}
+                detail={persen(stat.inspeksi.tidakLayak, stat.inspeksi.total)}
+                icon={<XCircle />}
+                accent="red"
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Rata-rata Skor"
+                angka={stat.inspeksi.rataSkor}
+                satuan="%"
+                detail="skor kepatuhan"
+                icon={<Gauge />}
+                accent="blue"
+              />
+            </motion.div>
+          </motion.div>
 
           {/* KPI pendukung */}
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <StatCard
-              label="Armada Aktif"
-              value={`${stat.armada.aktif}/${stat.armada.total}`}
-              icon={<Bus />}
-            />
-            <StatCard
-              label="Supir Aktif"
-              value={`${stat.supir.aktif}/${stat.supir.total}`}
-              icon={<Users />}
-            />
-            <StatCard
-              label="Dokumen Bermasalah"
-              value={stat.dokumen.kedaluwarsa + stat.dokumen.segeraHabis}
-              detail={`${stat.dokumen.kedaluwarsa} kedaluwarsa · ${stat.dokumen.segeraHabis} segera habis`}
-              icon={<FileWarning />}
-              accent={stat.dokumen.kedaluwarsa > 0 ? 'red' : stat.dokumen.segeraHabis > 0 ? 'amber' : 'slate'}
-            />
-            <StatCard
-              label="Perbaikan Menunggu"
-              value={stat.perbaikan.menunggu}
-              icon={<Wrench />}
-              accent={stat.perbaikan.menunggu > 0 ? 'amber' : 'slate'}
-            />
-          </div>
+          <motion.div
+            variants={grid}
+            initial="sembunyi"
+            animate="tampil"
+            className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+          >
+            <motion.div variants={item}>
+              <StatCard label="Armada Aktif" value={`${stat.armada.aktif}/${stat.armada.total}`} icon={<Bus />} />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard label="Supir Aktif" value={`${stat.supir.aktif}/${stat.supir.total}`} icon={<Users />} />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Dokumen Bermasalah"
+                angka={stat.dokumen.kedaluwarsa + stat.dokumen.segeraHabis}
+                detail={`${stat.dokumen.kedaluwarsa} kedaluwarsa · ${stat.dokumen.segeraHabis} segera habis`}
+                icon={<FileWarning />}
+                accent={stat.dokumen.kedaluwarsa > 0 ? 'red' : stat.dokumen.segeraHabis > 0 ? 'amber' : 'slate'}
+              />
+            </motion.div>
+            <motion.div variants={item}>
+              <StatCard
+                label="Perbaikan Menunggu"
+                angka={stat.perbaikan.menunggu}
+                icon={<Wrench />}
+                accent={stat.perbaikan.menunggu > 0 ? 'amber' : 'slate'}
+              />
+            </motion.div>
+          </motion.div>
 
           {/* Tren harian */}
           <Card>

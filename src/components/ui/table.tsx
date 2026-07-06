@@ -46,7 +46,11 @@ export function Tr({
   return (
     <tr
       onClick={onClick}
-      className={cn('bg-white', onClick && 'cursor-pointer transition-colors hover:bg-primary-50/40', className)}
+      className={cn(
+        'bg-white even:bg-slate-50/60',
+        onClick && 'cursor-pointer transition-colors hover:bg-primary-50/40',
+        className,
+      )}
     >
       {children}
     </tr>

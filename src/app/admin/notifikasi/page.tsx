@@ -6,7 +6,8 @@ import { useAksiNotifikasi, useNotifikasi } from '@/hooks/queries';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { formatRelatif } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -49,7 +50,7 @@ export default function PusatNotifikasiPage() {
 
       <Card>
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError ? (
           <ErrorState onRetry={() => refetch()} />
         ) : daftar.length === 0 ? (

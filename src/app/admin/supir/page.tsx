@@ -11,7 +11,8 @@ import { Badge, DokumenBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
-import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { ErrorState, EmptyState } from '@/components/ui/states';
+import { TabelSkeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FormSupirDialog } from '@/components/supir/form-supir-dialog';
 import { useToast } from '@/components/ui/toast';
@@ -90,13 +91,60 @@ export default function ManajemenSupirPage() {
         </div>
 
         {isLoading ? (
-          <LoadingState />
+          <TabelSkeleton />
         ) : isError || !data ? (
           <ErrorState onRetry={() => refetch()} />
         ) : data.length === 0 ? (
           <EmptyState title="Belum ada supir" description="Daftarkan pengemudi untuk memberi akses inspeksi." />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Layar kecil: kartu */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {data.map((s) => (
+                <div key={s.id} className="flex items-start justify-between gap-3 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900">{s.user.nama}</p>
+                    <p className="mt-0.5 font-mono text-xs text-slate-500">
+                      {s.kode} · SIM {s.nomorSIM}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {s.kendaraanAktif ? `Bus: ${s.kendaraanAktif.nomorPolisi}` : 'Belum ditugaskan'} ·{' '}
+                      {s._count?.inspeksi ?? 0} inspeksi
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <DokumenBadge status={statusSim(s.masaBerlakuSIM)} />
+                      <Badge tone={s.status === 'AKTIF' ? 'green' : 'slate'}>
+                        {s.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${s.user.nama}`}
+                      onClick={() => {
+                        setDipilih(s);
+                        setFormOpen(true);
+                      }}
+                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-primary-50 hover:text-primary-700"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus ${s.user.nama}`}
+                      onClick={() => setHapusTarget(s)}
+                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Layar lebar: tabel */}
+            <div className="hidden overflow-x-auto md:block">
             <Table>
               <THead>
                 <Th>ID</Th>
@@ -166,7 +214,8 @@ export default function ManajemenSupirPage() {
                 ))}
               </TBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
       </Card>
 

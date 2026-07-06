@@ -87,6 +87,8 @@ export const inspeksiListQuerySchema = z.object({
   supirId: z.string().optional(),
   kendaraanId: z.string().optional(),
   q: z.string().trim().max(60).optional(),
+  sort: z.enum(['waktu', 'skor']).default('waktu'),
+  arah: z.enum(['asc', 'desc']).default('desc'),
 });
 
 export type InspeksiCreateInput = z.infer<typeof inspeksiCreateSchema>;
