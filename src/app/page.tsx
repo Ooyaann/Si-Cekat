@@ -1,7 +1,8 @@
-export default function HomePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center">
-      <p className="text-sm text-neutral-500">SI-CEKAT — revamp sedang berlangsung (Tahap 1: Backend)</p>
-    </main>
-  );
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth/session';
+
+export default async function HomePage() {
+  const session = await getSession();
+  if (!session) redirect('/login');
+  redirect(session.role === 'ADMIN' ? '/admin/dashboard' : '/supir/dashboard');
 }

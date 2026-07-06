@@ -1,3 +1,55 @@
 @import 'tailwindcss';
 
-/* Token design system lengkap menyusul di Tahap 3 (UI) */
+/**
+ * Design token SI-CEKAT.
+ * Bahasa visual: sistem operasional instansi perhubungan — tenang, padat
+ * informasi, status kelaikan (hijau/amber/merah) sebagai aksen utama.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Biru dinas — dipakai hemat: navigasi, aksi utama, tautan */
+  --color-primary-50: #f2f7fb;
+  --color-primary-100: #e2edf6;
+  --color-primary-200: #c0d9ec;
+  --color-primary-300: #92bede;
+  --color-primary-400: #5d9cc9;
+  --color-primary-500: #3a80b4;
+  --color-primary-600: #2a6697;
+  --color-primary-700: #24527a;
+  --color-primary-800: #214666;
+  --color-primary-900: #203c56;
+  --color-primary-950: #152740;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary-200 text-primary-950;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sembunyikan scrollbar tanpa mematikan scroll (nav horizontal mobile) */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
