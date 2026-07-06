@@ -4,6 +4,7 @@ import { use } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { DetailInspeksi } from '@/components/inspeksi/detail-inspeksi';
+import { TombolUnduhPdf } from '@/components/inspeksi/tombol-unduh-pdf';
 
 export default function DetailInspeksiAdminPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -15,7 +16,7 @@ export default function DetailInspeksiAdminPage({ params }: { params: Promise<{ 
       >
         <ArrowLeft className="size-4" /> Kembali ke riwayat
       </Link>
-      <DetailInspeksi id={id} />
+      <DetailInspeksi id={id} aksi={(data) => <TombolUnduhPdf data={data} />} />
     </>
   );
 }
