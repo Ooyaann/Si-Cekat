@@ -23,19 +23,37 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
         ? null
         : input.tanggalSelesai;
 
-  const perbaikan = await db.perbaikan.update({
-    where: { id },
-    data: {
-      ...(input.deskripsi !== undefined ? { deskripsi: input.deskripsi } : {}),
-      ...(input.catatan !== undefined ? { catatan: input.catatan } : {}),
-      ...(input.status !== undefined ? { status: input.status } : {}),
-      ...(tanggalSelesai !== undefined ? { tanggalSelesai } : {}),
-    },
-    include: {
-      kendaraan: { select: { id: true, kode: true, nomorPolisi: true, namaPO: true } },
-      inspeksi: { select: { id: true, nomor: true, statusFinal: true } },
-      dicatatOleh: { select: { nama: true } },
-    },
+  const perbaikan = await db.$transaction(async (tx) => {
+    const updated = await tx.perbaikan.update({
+      where: { id },
+      data: {
+        ...(input.deskripsi !== undefined ? { deskripsi: input.deskripsi } : {}),
+        ...(input.catatan !== undefined ? { catatan: input.catatan } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(tanggalSelesai !== undefined ? { tanggalSelesai } : {}),
+      },
+      include: {
+        kendaraan: { select: { id: true, kode: true, nomorPolisi: true, namaPO: true, status: true } },
+        inspeksi: { select: { id: true, nomor: true, statusFinal: true } },
+        dicatatOleh: { select: { nama: true } },
+      },
+    });
+
+    const perbaikanAktifCount = await tx.perbaikan.count({
+      where: {
+        kendaraanId: updated.kendaraanId,
+        status: 'MENUNGGU',
+      },
+    });
+
+    if (perbaikanAktifCount === 0 && updated.kendaraan.status === 'DITAHAN') {
+      await tx.kendaraan.update({
+        where: { id: updated.kendaraanId },
+        data: { status: 'AKTIF' },
+      });
+    }
+
+    return updated;
   });
 
   await catatAudit({

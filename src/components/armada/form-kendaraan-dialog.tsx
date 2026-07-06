@@ -237,6 +237,7 @@ export function FormKendaraanDialog({
             <Select id="statusKendaraan" value={form.status} onChange={(e) => set({ status: e.target.value })}>
               <option value="AKTIF">Aktif</option>
               <option value="NONAKTIF">Nonaktif</option>
+              <option value="DITAHAN">Ditahan (Kerusakan)</option>
             </Select>
           </Field>
           <Field label="Trayek" htmlFor="trayek">

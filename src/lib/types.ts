@@ -4,7 +4,7 @@
  */
 
 export type StatusInspeksi = 'LAYAK' | 'PERINGATAN' | 'TIDAK_LAYAK';
-export type StatusAktif = 'AKTIF' | 'NONAKTIF';
+export type StatusAktif = 'AKTIF' | 'NONAKTIF' | 'DITAHAN';
 export type JenisDokumen = 'STUK' | 'KP_REGULER' | 'KP_CADANGAN' | 'ASURANSI';
 export type JenisAngkutan = 'AKAP' | 'AKDP' | 'PARIWISATA';
 export type LokasiTipe = 'POOL' | 'TERMINAL' | 'LAINNYA';

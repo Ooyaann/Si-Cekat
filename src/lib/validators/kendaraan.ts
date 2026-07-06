@@ -21,7 +21,7 @@ export const kendaraanCreateSchema = z.object({
   jenisAngkutan: z.enum(['AKAP', 'AKDP', 'PARIWISATA']),
   trayek: z.string().trim().max(120).optional().nullable(),
   lokasiPool: z.string().trim().max(120).optional().nullable(),
-  status: z.enum(['AKTIF', 'NONAKTIF']).optional(),
+  status: z.enum(['AKTIF', 'NONAKTIF', 'DITAHAN']).optional(),
   dokumen: z
     .object({
       STUK: dokumenItemSchema.optional(),

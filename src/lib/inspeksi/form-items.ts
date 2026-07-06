@@ -167,15 +167,55 @@ export const SEKSI_UJI: SeksiUji[] = [
 // Turunan yang sering dipakai
 // ---------------------------------------------------------------------------
 
+export const SHORT_LABELS: Record<string, string> = {
+  'ADM-001': 'STUK',
+  'ADM-002': 'KP Reguler',
+  'ADM-003': 'KP Cadangan',
+  'ADM-004': 'SIM',
+  'TU-A-001a': 'Lampu Dekat',
+  'TU-A-001b': 'Lampu Jauh',
+  'TU-A-002a': 'Sein Depan',
+  'TU-A-002b': 'Sein Belakang',
+  'TU-A-003': 'Lampu Rem',
+  'TU-A-004': 'Lampu Mundur',
+  'TU-B-005': 'Rem Utama',
+  'TU-B-006': 'Rem Parkir',
+  'TU-C-007': 'Kaca Depan',
+  'TU-D-008a': 'Ban Depan',
+  'TU-D-008b': 'Ban Belakang',
+  'TU-E-009': 'Sabuk Pengemudi',
+  'TP-A-010': 'Speedometer',
+  'TP-B-011a': 'Posisi Depan',
+  'TP-B-011b': 'Posisi Belakang',
+  'TP-C-012': 'Kaca Spion',
+  'TP-C-013': 'Wiper',
+  'TP-C-014': 'Klakson',
+  'TP-D-015': 'Kapasitas Seat',
+  'TP-E-016': 'Ban Cadangan',
+  'TP-E-017': 'Segitiga',
+  'TP-E-018': 'Dongkrak',
+  'TP-E-019': 'Kunci Roda',
+  'TP-E-020': 'Senter',
+  'TP-F-021': 'Pintu Darurat',
+  'TP-F-022': 'Jendela Darurat',
+  'TP-F-023': 'Pemecah Kaca',
+};
+
 export interface ItemUjiFlat extends ItemUji {
   seksi: SeksiKode;
   kelompokJudul: string;
+  shortLabel: string;
 }
 
 /** Daftar rata semua item, urut sesuai formulir. */
 export const SEMUA_ITEM: ItemUjiFlat[] = SEKSI_UJI.flatMap((seksi) =>
   seksi.kelompok.flatMap((kel) =>
-    kel.items.map((item) => ({ ...item, seksi: seksi.kode, kelompokJudul: kel.judul })),
+    kel.items.map((item) => ({
+      ...item,
+      seksi: seksi.kode,
+      kelompokJudul: kel.judul,
+      shortLabel: SHORT_LABELS[item.kode] || item.label,
+    })),
   ),
 );
 

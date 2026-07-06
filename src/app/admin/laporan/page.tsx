@@ -126,14 +126,14 @@ export default function LaporanBerkalaPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50">
-                    <th className="sticky left-0 z-10 whitespace-nowrap bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-200 bg-slate-50 align-bottom">
+                    <th className="sticky left-0 z-10 whitespace-nowrap bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 pb-3">
                       Inspeksi
                     </th>
                     {['Tanggal', 'PO', 'Supir', 'Kendaraan', 'Skor', 'Status'].map((h) => (
                       <th
                         key={h}
-                        className="whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                        className="whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 pb-3"
                       >
                         {h}
                       </th>
@@ -142,9 +142,9 @@ export default function LaporanBerkalaPage() {
                       <th
                         key={item.kode}
                         title={item.label}
-                        className="whitespace-nowrap px-1.5 py-2.5 text-center font-mono text-[10px] font-semibold text-slate-400"
+                        className="whitespace-normal px-2 py-2.5 text-center text-[10px] font-bold text-slate-500 border-l border-slate-200/60 min-w-[80px] max-w-[80px] align-bottom leading-tight"
                       >
-                        {item.kode.replace(/^(ADM|TU|TP)-/, '')}
+                        {item.shortLabel}
                       </th>
                     ))}
                   </tr>
@@ -176,7 +176,13 @@ export default function LaporanBerkalaPage() {
                       {SEMUA_ITEM.map((item) => {
                         const ok = row.itemStatus[item.kode];
                         return (
-                          <td key={item.kode} className={cn('px-1.5 py-2 text-center', ok === false && 'bg-red-50')}>
+                          <td
+                            key={item.kode}
+                            className={cn(
+                              'px-1.5 py-2.5 text-center border-l border-slate-100 min-w-[80px] max-w-[80px]',
+                              ok === false && 'bg-red-50'
+                            )}
+                          >
                             {ok === undefined ? (
                               <span className="text-[10px] text-slate-300">—</span>
                             ) : ok ? (

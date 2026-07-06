@@ -117,48 +117,73 @@ export const POST = handleApi(async (req) => {
 
   const inspeksi = await denganRetryKodeUnik(async () => {
     const nomor = await nomorInspeksiBerikutnya(waktuSubmit);
-    return db.inspeksi.create({
-      data: {
-        nomor,
-        supirId: supir.id,
-        kendaraanId: kendaraan.id,
-        tanggal,
-        waktuMulai: input.waktuMulai,
-        waktuSubmit,
-        durasiDetik,
-        lokasiTipe: input.lokasiTipe,
-        lokasiNama: input.lokasiNama,
-        catatan: input.catatan,
-        tandaTangan: input.tandaTangan,
-        snapshotTrayek: kendaraan.trayek,
-        snapshotJenisAngkutan: kendaraan.jenisAngkutan,
-        statusFinal: hasil.statusFinal,
-        sanksi: hasil.sanksi,
-        skorPersen: hasil.skorPersen,
-        items: {
-          create: input.items.map((isian) => {
-            const master = ITEM_BY_KODE.get(isian.kode)!;
-            return {
-              itemKode: isian.kode,
-              seksi: master.seksi,
-              ok: isKondisiOk(master.tipe, isian.kondisi),
-              kondisi: isian.kondisi,
-              detailKanan: isian.detailKanan,
-              detailKiri: isian.detailKiri,
-              keterangan: isian.keterangan,
-            };
-          }),
+    return db.$transaction(async (tx) => {
+      const createdInspeksi = await tx.inspeksi.create({
+        data: {
+          nomor,
+          supirId: supir.id,
+          kendaraanId: kendaraan.id,
+          tanggal,
+          waktuMulai: input.waktuMulai,
+          waktuSubmit,
+          durasiDetik,
+          lokasiTipe: input.lokasiTipe,
+          lokasiNama: input.lokasiNama,
+          catatan: input.catatan,
+          tandaTangan: input.tandaTangan,
+          snapshotTrayek: kendaraan.trayek,
+          snapshotJenisAngkutan: kendaraan.jenisAngkutan,
+          statusFinal: hasil.statusFinal,
+          sanksi: hasil.sanksi,
+          skorPersen: hasil.skorPersen,
+          items: {
+            create: input.items.map((isian) => {
+              const master = ITEM_BY_KODE.get(isian.kode)!;
+              return {
+                itemKode: isian.kode,
+                seksi: master.seksi,
+                ok: isKondisiOk(master.tipe, isian.kondisi),
+                kondisi: isian.kondisi,
+                detailKanan: isian.detailKanan,
+                detailKiri: isian.detailKiri,
+                keterangan: isian.keterangan,
+              };
+            }),
+          },
         },
-      },
-      select: {
-        id: true,
-        nomor: true,
-        statusFinal: true,
-        sanksi: true,
-        skorPersen: true,
-        waktuSubmit: true,
-        durasiDetik: true,
-      },
+        select: {
+          id: true,
+          nomor: true,
+          statusFinal: true,
+          sanksi: true,
+          skorPersen: true,
+          waktuSubmit: true,
+          durasiDetik: true,
+        },
+      });
+
+      // 1. Jika TIDAK_LAYAK, ubah status kendaraan menjadi DITAHAN
+      if (hasil.statusFinal === 'TIDAK_LAYAK') {
+        await tx.kendaraan.update({
+          where: { id: kendaraan.id },
+          data: { status: 'DITAHAN' },
+        });
+      }
+
+      // 2. Buat log perbaikan otomatis untuk item bermasalah
+      if (hasil.itemBermasalah.length > 0) {
+        await tx.perbaikan.createMany({
+          data: hasil.itemBermasalah.map((item) => ({
+            kendaraanId: kendaraan.id,
+            inspeksiId: createdInspeksi.id,
+            itemKode: item.kode,
+            deskripsi: `${item.label} bermasalah pada inspeksi ${nomor}`,
+            status: 'MENUNGGU',
+          })),
+        });
+      }
+
+      return createdInspeksi;
     });
   });
 

@@ -96,6 +96,7 @@ export default function ManajemenArmadaPage() {
             <option value="">Semua Status</option>
             <option value="AKTIF">Aktif</option>
             <option value="NONAKTIF">Nonaktif</option>
+            <option value="DITAHAN">Ditahan</option>
           </Select>
           <Select value={tahun} onChange={(e) => setTahun(e.target.value)} className="w-36">
             <option value="">Semua Tahun</option>
@@ -130,8 +131,8 @@ export default function ManajemenArmadaPage() {
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">STUK</span>
                       <DokumenBadge status={statusStuk(k)} />
-                      <Badge tone={k.status === 'AKTIF' ? 'green' : 'slate'}>
-                        {k.status === 'AKTIF' ? 'Armada Aktif' : 'Nonaktif'}
+                      <Badge tone={k.status === 'AKTIF' ? 'green' : k.status === 'DITAHAN' ? 'red' : 'slate'}>
+                        {k.status === 'AKTIF' ? 'Armada Aktif' : k.status === 'DITAHAN' ? 'Ditahan' : 'Nonaktif'}
                       </Badge>
                     </div>
                   </Link>
@@ -203,8 +204,8 @@ export default function ManajemenArmadaPage() {
                         : <span className="text-slate-400">—</span>}
                     </Td>
                     <Td>
-                      <Badge tone={k.status === 'AKTIF' ? 'green' : 'slate'}>
-                        {k.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
+                      <Badge tone={k.status === 'AKTIF' ? 'green' : k.status === 'DITAHAN' ? 'red' : 'slate'}>
+                        {k.status === 'AKTIF' ? 'Aktif' : k.status === 'DITAHAN' ? 'Ditahan' : 'Nonaktif'}
                       </Badge>
                     </Td>
                     <Td>

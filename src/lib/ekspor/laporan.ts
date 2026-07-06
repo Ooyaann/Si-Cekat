@@ -86,7 +86,7 @@ export async function eksporExcel(rows: RekapRowDto[]): Promise<void> {
     views: [{ state: 'frozen', xSplit: 2, ySplit: 1 }],
   });
 
-  const header = [...KOLOM_UTAMA, ...SEMUA_ITEM.map((item) => item.kode)];
+  const header = [...KOLOM_UTAMA, ...SEMUA_ITEM.map((item) => item.label)];
   ws.addRow(header);
 
   const barisHeader = ws.getRow(1);
@@ -137,7 +137,7 @@ export async function eksporExcel(rows: RekapRowDto[]): Promise<void> {
 }
 
 export function eksporCsv(rows: RekapRowDto[]): void {
-  const header = [...KOLOM_UTAMA, ...SEMUA_ITEM.map((item) => item.kode)];
+  const header = [...KOLOM_UTAMA, ...SEMUA_ITEM.map((item) => item.label)];
   const escape = (v: string | number) => {
     const s = String(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
