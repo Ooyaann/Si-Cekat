@@ -16,6 +16,7 @@ import RiwayatInspeksi from './pages/supir/RiwayatInspeksi';
 // Admin Pages
 import DashboardAdmin from './pages/admin/DashboardAdmin';
 import ManajemenArmada from './pages/admin/ManajemenArmada';
+import DetailArmada from './pages/admin/DetailArmada';
 import ManajemenSupir from './pages/admin/ManajemenSupir';
 import PelacakDokumen from './pages/admin/PelacakDokumen';
 import LaporanBerkala from './pages/admin/LaporanBerkala';
@@ -26,10 +27,17 @@ import ProfilAdmin from './pages/admin/ProfilAdmin';
 
 function App() {
   return (
-    <div className="min-h-screen bg-neutral-50 font-body text-neutral-900">
-      <Routes>
-        <Route path="/" element={<SplashScreen />} />
-        <Route path="/login" element={<LoginPage />} />
+    <div className="min-h-screen bg-slate-50/75 font-body text-neutral-900 relative overflow-x-hidden">
+      {/* Ambient background decoration blobs */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-grid-pattern">
+        <div className="absolute -top-[15%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-primary/10 blur-[120px] animate-float-slow" />
+        <div className="absolute -bottom-[15%] -right-[10%] w-[45vw] h-[45vw] rounded-full bg-primary-container/10 blur-[120px] animate-float-slow-reverse" />
+      </div>
+
+      <div className="relative z-10">
+        <Routes>
+          <Route path="/" element={<SplashScreen />} />
+          <Route path="/login" element={<LoginPage />} />
         
         {/* Supir Routes */}
         <Route element={<ProtectedRoute allowedRole="supir" />}>
@@ -49,6 +57,7 @@ function App() {
             <Route path="/admin/inspeksi" element={<RiwayatInspeksi />} />
             <Route path="/admin/inspeksi/:id" element={<DetailInspeksi />} />
             <Route path="/admin/armada" element={<ManajemenArmada />} />
+            <Route path="/admin/armada/:id" element={<DetailArmada />} />
             <Route path="/admin/supir" element={<ManajemenSupir />} />
             <Route path="/admin/dokumen" element={<PelacakDokumen />} />
             <Route path="/admin/laporan" element={<LaporanBerkala />} />
@@ -59,6 +68,7 @@ function App() {
           </Route>
         </Route>
       </Routes>
+      </div>
     </div>
   );
 }

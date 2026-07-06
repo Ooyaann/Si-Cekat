@@ -50,7 +50,7 @@ export const Navbar = ({ showMenuBtn = false, onMenuClick, variant = 'supir' }) 
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-neutral-light bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200/50 bg-white/85 backdrop-blur-md">
       <div className={`flex h-14 items-center justify-between mx-auto w-full px-4 sm:px-6 ${
         variant === 'admin' ? 'max-w-7xl lg:px-8' : 'max-w-6xl lg:px-6'
       }`}>
@@ -59,35 +59,37 @@ export const Navbar = ({ showMenuBtn = false, onMenuClick, variant = 'supir' }) 
           {showMenuBtn && (
             <button
               onClick={onMenuClick}
-              className="rounded-md p-1.5 text-neutral-mid hover:bg-neutral-light hover:text-neutral-dark lg:hidden transition-colors flex items-center justify-center btn-press"
+              className="rounded-xl p-1.5 text-slate-700 hover:bg-slate-100 hover:text-slate-900 lg:hidden transition-all flex items-center justify-center btn-press"
               aria-label="Menu"
             >
               <span className="material-symbols-outlined text-[20px]">menu</span>
             </button>
           )}
           <Link to={variant === 'admin' ? '/admin/dashboard' : '/supir/dashboard'} className="flex items-center gap-2 text-primary group cursor-pointer select-none">
-            <span 
-              className="material-symbols-outlined text-[20px] text-primary transition-transform duration-300 group-hover:rotate-6" 
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              directions_bus
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight text-primary">SI-CEKAT</span>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:scale-105 transition-transform duration-200 border border-primary/15">
+              <span 
+                className="material-symbols-outlined text-[18px] text-primary transition-transform duration-300 group-hover:rotate-6" 
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                directions_bus
+              </span>
+            </div>
+            <span className="font-display text-sm font-black tracking-wider text-slate-800">SI-CEKAT</span>
           </Link>
         </div>
 
         {/* Center: Desktop Nav Links (only for Supir) */}
         {variant === 'supir' && (
-          <nav className="hidden md:flex items-center gap-1.5">
+          <nav className="hidden md:flex items-center gap-1">
             {supirNavLinks.map(link => (
               <NavLink
                 key={link.name}
                 to={link.path}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                  `px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all duration-200 ${
                     isActive
-                      ? 'bg-primary/5 text-primary'
-                      : 'text-neutral-mid hover:text-neutral-dark hover:bg-neutral-light/60'
+                      ? 'bg-primary/10 text-primary shadow-sm shadow-primary/5'
+                      : 'text-slate-700 hover:text-slate-950 hover:bg-slate-50'
                   }`
                 }
               >
@@ -98,30 +100,30 @@ export const Navbar = ({ showMenuBtn = false, onMenuClick, variant = 'supir' }) 
         )}
 
         {/* Right: User info */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {/* Notification Button */}
           <button 
             onClick={handleNotifClick}
-            className="relative rounded-full p-1.5 text-neutral-mid hover:bg-neutral-light hover:text-neutral-dark transition-colors flex items-center justify-center btn-press"
+            className="relative rounded-xl p-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all flex items-center justify-center btn-press cursor-pointer"
             title="Notifikasi"
           >
-            <span className="material-symbols-outlined text-[18px]">notifications</span>
+            <span className="material-symbols-outlined text-[20px]">notifications</span>
             {unreadNotifCount > 0 && (
-              <span className="absolute right-1 top-1 block h-1.5 w-1.5 rounded-full bg-status-danger ring-2 ring-white" />
+              <span className="absolute right-2 top-2 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
             )}
           </button>
           
           {/* Clickable Profile Card */}
           <Link 
             to={variant === 'admin' ? '/admin/profil' : '/supir/profil'}
-            className="hidden sm:flex items-center border-l border-neutral-light pl-2.5 gap-2 cursor-pointer group hover:bg-neutral-light/50 px-2 py-1 rounded-lg transition-all duration-200"
+            className="hidden sm:flex items-center border-l border-slate-200 pl-3 gap-2.5 cursor-pointer group hover:bg-slate-50 px-2.5 py-1.5 rounded-xl transition-all duration-200"
             title="Lihat Profil"
           >
             <div className="text-right">
-              <div className="text-xs font-semibold text-neutral-dark leading-tight group-hover:text-primary transition-colors">{displayName}</div>
-              <div className="text-[9px] font-medium text-neutral-mid uppercase tracking-wider">{displayRole}</div>
+              <div className="text-xs font-bold text-slate-800 leading-tight group-hover:text-primary transition-colors">{displayName}</div>
+              <div className="text-[9px] font-bold text-slate-700 uppercase tracking-widest leading-none mt-0.5">{displayRole}</div>
             </div>
-            <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-[11px] border border-primary/20 group-hover:bg-primary group-hover:text-white transition-all duration-200">
+            <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-extrabold text-xs border border-primary/25 group-hover:bg-primary group-hover:text-white transition-all duration-200">
               {displayName.charAt(0)}
             </div>
           </Link>
@@ -129,7 +131,7 @@ export const Navbar = ({ showMenuBtn = false, onMenuClick, variant = 'supir' }) 
           {/* Logout Button */}
           <button
             onClick={logout}
-            className="p-1 rounded-md hover:bg-neutral-light text-neutral-mid hover:text-status-danger transition-colors flex items-center justify-center btn-press"
+            className="p-2 rounded-xl hover:bg-red-50 text-slate-700 hover:text-red-600 transition-all flex items-center justify-center btn-press cursor-pointer"
             title="Keluar"
           >
             <span className="material-symbols-outlined text-[18px]">logout</span>

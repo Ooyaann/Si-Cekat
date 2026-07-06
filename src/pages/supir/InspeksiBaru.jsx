@@ -46,39 +46,15 @@ const WizardContainer = () => {
         if (uncompletedI.length > 0) {
           return { isValid: false, message: `Harap isi semua dokumen administrasi (Sisa ${uncompletedI.length})` };
         }
-
-        // Check if any defective document is missing its photo upload
-        const isOkStates = ['ada_berlaku', 'ok', 'ada', 'baik'];
-        const defectiveWithoutPhotoI = formItems.seksiI.filter(item => {
-          const val = formData.seksiI?.[item.id];
-          if (!val) return false;
-          const isDefective = !isOkStates.includes(val.kondisi);
-          return isDefective && !val.foto;
-        });
-
-        if (defectiveWithoutPhotoI.length > 0) {
-          return { 
-            isValid: false, 
-            message: `Harap unggah foto bukti untuk dokumen bermasalah: ${defectiveWithoutPhotoI.map(i => i.label).join(', ')}` 
-          };
-        }
         return { isValid: true };
       }
       case 3: {
         let uncompletedII = [];
-        let defectiveWithoutPhotoII = [];
-        const isOkStates = ['ada_berlaku', 'ok', 'ada', 'baik'];
-
         Object.values(formItems.seksiII).forEach(cat => {
           cat.items.forEach(item => {
             const val = formData.seksiII?.[item.id];
             if (!val || val.kondisi === undefined) {
               uncompletedII.push(item.label);
-            } else {
-              const isDefective = !isOkStates.includes(val.kondisi);
-              if (isDefective && !val.foto) {
-                defectiveWithoutPhotoII.push(item.label);
-              }
             }
           });
         });
@@ -86,30 +62,15 @@ const WizardContainer = () => {
         if (uncompletedII.length > 0) {
           return { isValid: false, message: `Harap isi seluruh pemeriksaan teknis utama (Sisa ${uncompletedII.length})` };
         }
-        if (defectiveWithoutPhotoII.length > 0) {
-          return { 
-            isValid: false, 
-            message: `Harap unggah foto bukti kerusakan untuk: ${defectiveWithoutPhotoII.join(', ')}` 
-          };
-        }
         return { isValid: true };
       }
       case 4: {
         let uncompletedIII = [];
-        let defectiveWithoutPhotoIII = [];
-        const isOkStates = ['ada_berlaku', 'ok', 'ada', 'baik'];
-
         Object.values(formItems.seksiIII).forEach(cat => {
           cat.items.forEach(item => {
             const val = formData.seksiIII?.[item.id];
             if (!val || val.kondisi === undefined) {
               uncompletedIII.push(item.label);
-            } else {
-              const isDefective = !isOkStates.includes(val.kondisi);
-              const requiresPhoto = item.id.startsWith('TP-C-');
-              if (isDefective && requiresPhoto && !val.foto) {
-                defectiveWithoutPhotoIII.push(item.label);
-              }
             }
           });
         });
@@ -117,20 +78,11 @@ const WizardContainer = () => {
         if (uncompletedIII.length > 0) {
           return { isValid: false, message: `Harap isi seluruh pemeriksaan teknis penunjang (Sisa ${uncompletedIII.length})` };
         }
-        if (defectiveWithoutPhotoIII.length > 0) {
-          return { 
-            isValid: false, 
-            message: `Harap unggah foto bukti kerusakan untuk: ${defectiveWithoutPhotoIII.join(', ')}` 
-          };
-        }
         return { isValid: true };
       }
       case 5:
         if (!formData.tandaTangan) {
           return { isValid: false, message: 'Tanda tangan digital wajib diisi' };
-        }
-        if (!formData.fotoUmum || formData.fotoUmum.length < 2) {
-          return { isValid: false, message: `Harap unggah minimal 2 foto bus (Aktif: ${formData.fotoUmum?.length || 0})` };
         }
         return { isValid: true };
       case 6:
@@ -164,7 +116,7 @@ const WizardContainer = () => {
     <div className="pb-56 sm:pb-36 select-none min-h-screen bg-page-bg">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div>
             <span className="text-[10px] font-bold text-neutral-mid uppercase tracking-wider">Langkah {currentStep} dari 6</span>
             <h1 className="text-xl font-display font-extrabold text-primary flex items-center gap-2">
@@ -189,6 +141,14 @@ const WizardContainer = () => {
           >
             Batal
           </button>
+        </div>
+
+        {/* Visual Progress Bar */}
+        <div className="w-full bg-slate-200/60 h-2 rounded-full mb-6 overflow-hidden shadow-inner border border-slate-100">
+          <div 
+            className="bg-gradient-to-r from-primary via-primary-500 to-primary-700 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(5,150,105,0.4)]" 
+            style={{ width: `${(currentStep / 6) * 100}%` }} 
+          />
         </div>
 
         {/* StepIndicator */}
@@ -222,7 +182,7 @@ const WizardContainer = () => {
 
             {currentResult && (
               <div className="flex items-center gap-2 shrink-0 bg-neutral-light/50 border border-neutral-light rounded-lg px-3 py-1.5 transition-all duration-300 animate-in fade-in slide-in-from-right-2">
-                <span className="text-neutral-mid font-semibold">Estimasi Hasil:</span>
+                <span className="text-slate-800 font-bold">Estimasi Hasil:</span>
                 {currentResult.statusFinal === 'LAYAK' && (
                   <span className="px-2.5 py-0.5 rounded-md bg-status-success/15 border border-status-success/30 text-status-success font-extrabold uppercase tracking-wider text-[9px] shadow-sm transition-all duration-200">
                     LAYAK JALAN ({currentResult.skorPersen}%)
@@ -247,10 +207,10 @@ const WizardContainer = () => {
               type="button"
               onClick={prevStep}
               disabled={currentStep === 1}
-              className={`h-11 px-6 font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 btn-press
+              className={`h-11 px-6 font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 btn-press
                 ${currentStep === 1 
-                  ? 'text-neutral-400 bg-neutral-100 cursor-not-allowed border border-neutral-200 shadow-none' 
-                  : 'text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 active:scale-95 shadow-sm'
+                  ? 'text-slate-700 bg-slate-50 border border-slate-200 cursor-not-allowed shadow-none' 
+                  : 'text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:-translate-y-0.5 active:scale-95 shadow-sm'
                 }`}
             >
               <span className="material-symbols-outlined text-[18px]">arrow_back</span>
@@ -261,10 +221,10 @@ const WizardContainer = () => {
               <button
                 type="button"
                 onClick={handleNextStep}
-                className={`h-11 px-8 font-bold text-xs uppercase tracking-wider rounded-lg shadow-sm transition-all duration-200 flex items-center gap-1.5 active:scale-95 btn-press
+                className={`h-11 px-8 font-bold text-xs uppercase tracking-wider rounded-xl shadow-[0_4px_12px_rgba(5,150,105,0.2)] transition-all duration-200 flex items-center gap-1.5 active:scale-95 btn-press
                   ${isValid 
-                    ? 'bg-primary text-white hover:bg-opacity-95' 
-                    : 'bg-neutral-light border border-neutral-light text-neutral-mid hover:bg-neutral-light/75 cursor-pointer'
+                    ? 'bg-gradient-to-r from-primary to-primary-700 text-white hover:shadow-[0_6px_18px_rgba(5,150,105,0.35)] hover:-translate-y-0.5' 
+                    : 'bg-slate-100 border border-slate-200 text-slate-600 cursor-not-allowed shadow-none'
                   }`}
               >
                 <span>Lanjut</span>

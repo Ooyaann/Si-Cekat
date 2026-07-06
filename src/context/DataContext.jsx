@@ -86,6 +86,24 @@ export function DataProvider({ children }) {
     localStorage.setItem('sicekat_supir', JSON.stringify(updatedList));
   };
 
+  const deleteKendaraan = (id) => {
+    const updatedList = kendaraanList.filter(k => k.id !== id);
+    setKendaraanList(updatedList);
+    localStorage.setItem('sicekat_kendaraan', JSON.stringify(updatedList));
+  };
+
+  const deleteSupir = (id) => {
+    const updatedList = supirList.filter(s => s.id !== id);
+    setSupirList(updatedList);
+    localStorage.setItem('sicekat_supir', JSON.stringify(updatedList));
+  };
+
+  const updateInspeksi = (updatedInspeksi) => {
+    const updatedList = inspeksiList.map(i => i.id === updatedInspeksi.id ? updatedInspeksi : i);
+    setInspeksiList(updatedList);
+    localStorage.setItem('sicekat_inspeksi', JSON.stringify(updatedList));
+  };
+
   const [readNotifIds, setReadNotifIds] = useState(() => {
     const stored = localStorage.getItem('sicekat_read_notifications');
     return stored ? JSON.parse(stored) : [];
@@ -95,7 +113,11 @@ export function DataProvider({ children }) {
   });
 
   const notifications = useMemo(() => {
-    if (isNotificationsCleared) return [];
+    const notifAktif = localStorage.getItem('sicekat_setting_notif_aktif') !== 'false';
+    if (!notifAktif || isNotificationsCleared) return [];
+    
+    const threshold = parseInt(localStorage.getItem('sicekat_setting_threshold_peringatan') || '30');
+    const batasWaktu = parseInt(localStorage.getItem('sicekat_setting_batas_waktu') || '120');
     
     const list = [];
 
@@ -129,7 +151,7 @@ export function DataProvider({ children }) {
       }
 
       // 2. Durasi Cepat
-      if (ins.durasiDetik < 180) {
+      if (ins.durasiDetik < batasWaktu) {
         const notifId = `notif-dur-${ins.id}`;
         list.push({
           id: notifId,
@@ -163,7 +185,7 @@ export function DataProvider({ children }) {
           waktu: new Date().toISOString(),
           dibaca: readNotifIds.includes(notifId)
         });
-      } else if (sisaSTUK <= 30) {
+      } else if (sisaSTUK <= threshold) {
         const notifId = `notif-doc-kir2-${bus.id}`;
         list.push({
           id: notifId,
@@ -196,7 +218,7 @@ export function DataProvider({ children }) {
       };
 
       const sisaSIM = hitungSisaHari(supir.masaBerlakuSIM);
-      if (sisaSIM <= 30) {
+      if (sisaSIM <= threshold) {
         const notifId = `notif-sim-${supir.id}`;
         const isExpired = sisaSIM <= 0;
         list.push({
@@ -247,6 +269,18 @@ export function DataProvider({ children }) {
     localStorage.removeItem('sicekat_inspeksi_draft');
     localStorage.removeItem('sicekat_read_notifications');
     localStorage.removeItem('sicekat_notifications_cleared');
+    localStorage.removeItem('sicekat_completed_repairs');
+
+    // Hapus setting sicekat_setting_*
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('sicekat_setting_')) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+
     setIsNotificationsCleared(false);
     setReadNotifIds([]);
     await loadData(true);
@@ -266,6 +300,9 @@ export function DataProvider({ children }) {
       addSupir,
       updateKendaraan,
       updateSupir,
+      deleteKendaraan,
+      deleteSupir,
+      updateInspeksi,
       resetSimulasi,
       getKendaraanById,
       getSupirById,

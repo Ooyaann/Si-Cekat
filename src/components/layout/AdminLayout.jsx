@@ -14,7 +14,7 @@ export const AdminLayout = () => {
       <div className="flex flex-col flex-1 overflow-hidden w-full relative">
         {/* Glowing Background Ornaments */}
         <div className="fixed top-[10%] right-[5%] w-[450px] h-[450px] rounded-full bg-primary/8 filter blur-[120px] pointer-events-none animate-float-slow" />
-        <div className="fixed bottom-[10%] left-[5%] w-[450px] h-[450px] rounded-full bg-indigo-500/8 filter blur-[120px] pointer-events-none animate-float-slow-reverse" />
+        <div className="fixed bottom-[10%] left-[5%] w-[450px] h-[450px] rounded-full bg-primary-container/8 filter blur-[120px] pointer-events-none animate-float-slow-reverse" />
 
         <Navbar variant="admin" showMenuBtn={true} onMenuClick={() => setSidebarOpen(true)} />
         

@@ -14,7 +14,8 @@ export const ProtectedRoute = ({ allowedRole }) => {
   }
 
   if (allowedRole && user.role !== allowedRole) {
-    return <Navigate to="/" replace />;
+    const redirectPath = user.role === 'admin' ? '/admin/dashboard' : '/supir/dashboard';
+    return <Navigate to={redirectPath} replace />;
   }
 
   return <Outlet />;

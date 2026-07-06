@@ -1,6 +1,4 @@
 import { useRef, useState, useEffect } from 'react';
-import { Button } from '../common/Button';
-
 export const SignatureCanvas = ({ onSave, initialData }) => {
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -105,15 +103,13 @@ export const SignatureCanvas = ({ onSave, initialData }) => {
         />
       </div>
       <div className="flex justify-end">
-        <Button 
+        <button 
           type="button" 
-          variant="ghost" 
-          size="sm" 
           onClick={clearCanvas}
-          className="text-neutral-500 hover:text-red-600"
+          className="px-3.5 py-2 text-xs font-bold text-slate-500 hover:text-red-600 rounded-lg hover:bg-slate-100/80 transition-all duration-155 btn-press cursor-pointer"
         >
           Hapus Ulang
-        </Button>
+        </button>
       </div>
     </div>
   );

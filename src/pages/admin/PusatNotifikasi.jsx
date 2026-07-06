@@ -96,19 +96,19 @@ const PusatNotifikasi = () => {
             <span className="material-symbols-outlined text-primary text-[28px]">notifications</span>
             <span>Pusat Notifikasi</span>
           </h1>
-          <p className="text-neutral-mid text-sm mt-1">Tinjau seluruh peringatan sistem, dokumen kedaluwarsa, dan status kritis</p>
+          <p className="text-slate-800 text-sm mt-1 font-semibold">Tinjau seluruh peringatan sistem, dokumen kedaluwarsa, dan status kritis</p>
         </div>
         
         <div className="flex gap-2 self-start sm:self-auto">
           <button 
             onClick={handleMarkAllAsRead}
-            className="px-3.5 py-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 text-neutral-mid hover:text-neutral-dark font-bold text-[10px] uppercase tracking-wider rounded-lg transition-all btn-press shadow-sm"
+            className="px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 hover:text-slate-950 font-extrabold text-[10px] uppercase tracking-wider rounded-lg transition-all btn-press shadow-sm"
           >
             Tandai Semua Dibaca
           </button>
           <button 
             onClick={handleClearNotifications}
-            className="px-3.5 py-2.5 bg-white border border-status-danger/20 hover:bg-status-danger/5 text-status-danger font-bold text-[10px] uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 btn-press shadow-sm"
+            className="px-3.5 py-2.5 bg-white border border-status-danger/35 hover:bg-status-danger/5 text-status-danger font-extrabold text-[10px] uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 btn-press shadow-sm"
           >
             <span className="material-symbols-outlined text-[14px]">delete</span>
             <span>Bersihkan</span>
@@ -117,7 +117,7 @@ const PusatNotifikasi = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar border-b border-neutral-200">
+      <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar border-b border-slate-200">
         {['Semua', 'Belum Dibaca', 'Kritis', 'Peringatan'].map((tab) => (
           <button
             key={tab}
@@ -125,7 +125,7 @@ const PusatNotifikasi = () => {
             className={`pb-3 px-2 font-bold text-xs uppercase tracking-wider transition-all border-b-2 shrink-0
               ${activeFilter === tab 
                 ? 'border-primary text-primary font-extrabold' 
-                : 'border-transparent text-neutral-mid hover:text-neutral-dark'}`}
+                : 'border-transparent text-slate-700 hover:text-slate-950'}`}
           >
             {tab}
           </button>
@@ -139,27 +139,27 @@ const PusatNotifikasi = () => {
             key={notif.id} 
             className={`p-4 rounded-xl border transition-all duration-200 flex items-start gap-4 shadow-sm relative overflow-hidden
               ${notif.dibaca 
-                ? 'bg-white/60 border-neutral-200' 
-                : 'bg-primary/5 border-primary/20 shadow-md'}`}
+                ? 'bg-white/90 border-slate-200 hover:border-slate-300' 
+                : 'bg-primary/5 border-primary/30 shadow-md'}`}
           >
             {!notif.dibaca && (
               <div className="absolute top-0 bottom-0 left-0 w-1.5 bg-primary"></div>
             )}
             
-            <div className="p-2 bg-white rounded-lg border border-neutral-200 shrink-0 shadow-sm flex items-center justify-center">
+            <div className="p-2 bg-white rounded-lg border border-slate-300 shrink-0 shadow-sm flex items-center justify-center">
               {getNotifIcon(notif)}
             </div>
 
-            <div className="flex-1 space-y-1">
+             <div className="flex-1 space-y-1 min-w-0">
               <div className="flex justify-between items-start gap-4">
-                <h3 className={`text-sm font-extrabold leading-snug ${notif.dibaca ? 'text-neutral-dark/80' : 'text-neutral-dark'}`}>
+                <h3 className={`text-sm font-extrabold leading-snug ${notif.dibaca ? 'text-slate-500' : 'text-slate-900'}`}>
                   {notif.judul}
                 </h3>
-                <span className="text-[10px] font-bold text-neutral-mid shrink-0">
+                <span className="text-[10px] font-bold text-slate-700 shrink-0">
                   {new Date(notif.waktu).toLocaleDateString('id-ID')} {new Date(notif.waktu).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-neutral-mid leading-relaxed">
+              <p className="text-xs font-semibold text-slate-800 leading-relaxed">
                 {notif.pesan}
               </p>
               
@@ -167,7 +167,7 @@ const PusatNotifikasi = () => {
                 <div className="pt-2 flex justify-end">
                   <button 
                     onClick={() => markNotifAsRead(notif.id)}
-                    className="px-2.5 py-1.5 bg-white border border-neutral-200 hover:bg-neutral-50 text-[9px] font-bold text-primary uppercase tracking-wider rounded-lg shadow-sm flex items-center gap-1 transition-all duration-200 btn-press"
+                    className="px-2.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-[9px] font-extrabold text-primary uppercase tracking-wider rounded-lg shadow-sm flex items-center gap-1 transition-all duration-200 btn-press"
                   >
                     <span className="material-symbols-outlined text-[12px] text-status-success font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
                     <span>Tandai Dibaca</span>
@@ -179,9 +179,9 @@ const PusatNotifikasi = () => {
         ))}
 
         {filteredNotifs.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-xl border border-dashed border-neutral-300 shadow-sm animate-fade-in">
-            <span className="material-symbols-outlined text-[48px] text-neutral-300 mb-3">notifications</span>
-            <p className="text-neutral-mid font-semibold">Tidak ada notifikasi baru.</p>
+          <div className="text-center py-16 bg-white rounded-xl border border-dashed border-slate-300 shadow-sm animate-fade-in">
+            <span className="material-symbols-outlined text-[48px] text-slate-300 mb-3">notifications</span>
+            <p className="text-slate-800 font-bold">Tidak ada notifikasi baru.</p>
           </div>
         )}
       </div>

@@ -1,10 +1,10 @@
 export const Badge = ({ status, text, className = '', showIcon = true }) => {
   const configs = {
-    success: { bg: 'bg-status-success/10', text: 'text-status-success', border: 'border-status-success/20', icon: 'check_circle' },
-    warning: { bg: 'bg-status-warning/10', text: 'text-status-warning', border: 'border-status-warning/20', icon: 'warning' },
-    danger: { bg: 'bg-status-danger/10', text: 'text-status-danger', border: 'border-status-danger/20', icon: 'cancel' },
-    info: { bg: 'bg-blue-500/10', text: 'text-blue-600', border: 'border-blue-500/20', icon: 'info' },
-    default: { bg: 'bg-neutral-100', text: 'text-neutral-600', border: 'border-neutral-200', icon: 'info' },
+    success: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200/60', icon: 'check_circle' },
+    warning: { bg: 'bg-amber-50', text: 'text-amber-900', border: 'border-amber-200/60', icon: 'warning' },
+    danger: { bg: 'bg-red-50', text: 'text-red-800', border: 'border-red-200/60', icon: 'cancel' },
+    info: { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200/60', icon: 'info' },
+    default: { bg: 'bg-slate-100', text: 'text-slate-800', border: 'border-slate-200', icon: 'info' },
   };
 
   const config = configs[status] || configs.default;

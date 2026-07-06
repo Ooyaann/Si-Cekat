@@ -57,7 +57,7 @@ export const CustomSelect = ({
   return (
     <div className={`relative w-full ${className}`} ref={containerRef}>
       {label && (
-        <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+        <label className="block text-[11px] font-extrabold text-slate-800 uppercase tracking-wider mb-1.5">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -69,18 +69,18 @@ export const CustomSelect = ({
           ${isOpen ? 'border-primary ring-2 ring-primary/10 bg-white shadow-sm' : ''}
           text-sm font-semibold`}
       >
-        <span className={selectedOption ? 'text-slate-800' : 'text-slate-400 font-medium'}>
+        <span className={selectedOption ? 'text-slate-800' : 'text-slate-600 font-semibold'}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <span className={`material-symbols-outlined text-slate-400 transition-transform duration-200 text-[20px] ${isOpen ? 'rotate-180 text-primary' : ''}`}>
+        <span className={`material-symbols-outlined text-slate-600 transition-transform duration-200 text-[20px] ${isOpen ? 'rotate-180 text-primary' : ''}`}>
           expand_more
         </span>
       </div>
 
       {isOpen && (
-        <div className="absolute z-[999] w-full mt-1.5 bg-white border border-slate-150 rounded-xl shadow-lg max-h-60 overflow-y-auto no-scrollbar py-1 animate-scale-in">
+        <div className="absolute z-[999] w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto no-scrollbar py-1 animate-scale-in">
           {normalizedOptions.length === 0 ? (
-            <div className="px-4 py-3 text-xs text-slate-400 text-center font-medium">Tidak ada pilihan tersedia</div>
+            <div className="px-4 py-3 text-xs text-slate-600 text-center font-medium">Tidak ada pilihan tersedia</div>
           ) : (
             normalizedOptions.map((opt) => {
               const isSelected = String(opt.value) === String(value);

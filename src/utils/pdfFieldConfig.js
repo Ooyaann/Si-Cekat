@@ -1,86 +1,176 @@
 // Konfigurasi koordinat (x, y) untuk overlay data ke PDF template
-// Posisi 0,0 biasanya di kiri bawah pada pdf-lib (standar PDF coordinate system)
-// Asumsi ukuran kertas A4 (595 x 842 points)
-
-// Helper: y coordinate is from bottom. If top is 0 in standard image, pdf Y = 842 - topY
+// Koordinat PDF: origin (0,0) ada di KIRI BAWAH
+// Ukuran kertas template Folio/F4: 609.6 x 935.52 points
+// Semua koordinat telah dikalibrasi sesuai FORMULIR INSPEKSI KESELAMATAN
+// LALU LINTAS DAN ANGKUTAN JALAN UNTUK ANGKUTAN UMUM
 
 export const PDF_FIELDS = {
   header: {
-    // Top-left area
-    hariTanggal: { x: 180, y: 720, size: 10 },
+    // === DATA PEMERIKSAAN (Baris 1-5 kiri, Baris 6-10 kanan) ===
+    // Baris 1: Hari/Tanggal (kolom kiri)
+    hariTanggal: { x: 168, y: 844, size: 9 },
+    // Baris 2: Lokasi -> Checkbox Terminal, Pool, Lainnya
     lokasi: {
-      terminal: { x: 165, y: 700, size: 10 }, // Checkbox
-      pool:     { x: 215, y: 700, size: 10 }, // Checkbox
-      lainnya:  { x: 265, y: 700, size: 10 }, // Checkbox
+      terminal: { x: 171, y: 830, size: 10 }, // Checkbox "Terminal"
+      pool:     { x: 233, y: 830, size: 10 }, // Checkbox "Pool" (corrected from 221)
+      lainnya:  { x: 281, y: 830, size: 10 }, // Checkbox "Lainnya" (corrected from 262)
     },
-    namaLokasi:    { x: 180, y: 680, size: 10 },
-    namaPengemudi:  { x: 180, y: 660, size: 10 },
-    umur:           { x: 180, y: 640, size: 10 },
+    // Baris 3: Nama Lokasi
+    namaLokasi:    { x: 168, y: 816, size: 9 },
+    // Baris 4: Nama Pengemudi
+    namaPengemudi:  { x: 168, y: 802, size: 9 },
+    // Baris 5: Umur
+    umur:           { x: 168, y: 788, size: 9 },
     
-    // Top-right area
-    namaPO:         { x: 470, y: 720, size: 10 },
-    nomorKendaraan: { x: 470, y: 700, size: 10 },
-    nomorSTUK:      { x: 470, y: 680, size: 10 },
-    jenisTrayek:    { x: 470, y: 660, size: 10 },
-    trayek:         { x: 470, y: 640, size: 10 },
+    // Kolom kanan:
+    // Baris 6: Nama PO
+    namaPO:         { x: 440, y: 844, size: 9 },
+    // Baris 7: Nomor Kendaraan (Sifat: Reguler / Cadangan)
+    nomorKendaraan: { x: 438, y: 830, size: 7.5 }, // Font slightly smaller to prevent overlap
+    sifat: {
+      reguler:  { x: 485, y: 830 },
+      cadangan: { x: 535, y: 830 },
+    },
+    // Baris 8: Nomor STUK
+    nomorSTUK:      { x: 440, y: 816, size: 9 },
+    // Baris 9: Jenis Trayek -> Checkboxes
+    jenisTrayek: {
+      akap:      { x: 379, y: 802, size: 10 },
+      akdp:      { x: 425, y: 802, size: 10 },
+      pariwisa:  { x: 469, y: 802, size: 10 },
+      mpu:       { x: 525, y: 802, size: 10 },
+      // Fallback text coordinate
+      x: 440, y: 802, size: 9
+    },
+    // Baris 10: Trayek
+    trayek:         { x: 440, y: 788, size: 9 },
   },
   
-  // Checkboxes for Seksi I, II, III
-  // x_ok, x_gagal are for the checkboxes
-  // Some items have specific left/right fail checkboxes
+  // === SEKSI I - UNSUR ADMINISTRASI ===
+  // Kolom OK: x_ok = 214
+  // Kolom Gagal: x_gagal = 349, x_gagal2 = 404, x_gagal3 = 458
   seksiI: {
-    'ADM-001': { x_ok: 300, y: 600, x_gagal: 350 },
-    'ADM-002': { x_ok: 300, y: 580, x_gagal: 350 },
-    'ADM-003': { x_ok: 300, y: 560, x_gagal: 350 },
-    'ADM-004': { x_ok: 300, y: 540, x_gagal: 350 },
+    // 1. Kartu Uji / STUK
+    'ADM-001': { y: 738, x_ok: 214, x_gagal: 349, x_gagal2: 404, x_gagal3: 458 },
+    // 2. KP. Reguler
+    'ADM-002': { y: 724, x_ok: 214, x_gagal: 349, x_gagal2: 404, x_gagal3: 458 },
+    // 3. KP. Cadangan (untuk kendaraan cadangan)
+    'ADM-003': { y: 710, x_ok: 214, x_gagal: 349, x_gagal2: 404, x_gagal3: 458 },
+    // 4. SIM Pengemudi (A Umum, B1 Umum, B2 Umum | SIM tidak sesuai)
+    'ADM-004': { y: 696, x_ok: 214, x_gagal: 349 },
   },
   
+  // === SEKSI II - UNSUR TEKNIS UTAMA ===
+  // Kolom OK: x_ok = 214
+  // Kolom Gagal: x_gagal = 349, x_gagal_kanan = 441, x_gagal_kiri = 486
+  // Semua Y dialihkan naik +8 point dari kalibrasi sebelumnya agar masuk kotak
   seksiII: {
-    'TU-A-001a': { x_ok: 300, y: 500, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-A-001b': { x_ok: 300, y: 480, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-A-002a': { x_ok: 300, y: 460, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-A-002b': { x_ok: 300, y: 440, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-A-003':  { x_ok: 300, y: 420, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-A-004':  { x_ok: 300, y: 400, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-B-005':  { x_ok: 300, y: 380, x_gagal: 350 },
-    'TU-B-006':  { x_ok: 300, y: 360, x_gagal: 350 },
-    'TU-C-007':  { x_ok: 300, y: 340, x_gagal: 350 },
-    'TU-D-008a': { x_ok: 300, y: 320, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-D-008b': { x_ok: 300, y: 300, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TU-E-009':  { x_ok: 300, y: 280, x_gagal: 350 },
+    // A. SISTEM PENERANGAN
+    // 1. Lampu Utama Kendaraan
+    //    a. Dekat
+    'TU-A-001a': { y: 612, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    //    b. Jauh
+    'TU-A-001b': { y: 598, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    // 2. Lampu Penunjuk Arah (Sein)
+    //    a. Depan
+    'TU-A-002a': { y: 570, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    //    b. Belakang
+    'TU-A-002b': { y: 556, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    // 3. Lampu Rem
+    'TU-A-003':  { y: 542, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    // 4. Lampu Mundur
+    'TU-A-004':  { y: 528, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    
+    // B. SISTEM PENGEREMAN
+    // 5. Kondisi Rem Utama
+    'TU-B-005':  { y: 500, x_ok: 214, x_gagal: 349 },
+    // 6. Kondisi Rem Parkir
+    'TU-B-006':  { y: 486, x_ok: 214, x_gagal: 349 },
+    
+    // C. BADAN KENDARAAN
+    // 7. Kondisi Kaca Depan
+    'TU-C-007':  { y: 458, x_ok: 214, x_gagal: 349 },
+    
+    // D. BAN
+    // 8. Kondisi Ban
+    //    a. Depan
+    'TU-D-008a': { y: 430, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    //    b. Belakang
+    'TU-D-008b': { y: 416, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    
+    // E. PERLENGKAPAN
+    // 9. Sabuk Keselamatan Pengemudi
+    'TU-E-009':  { y: 388, x_ok: 214, x_gagal: 349 },
   },
   
+  // === SEKSI III - UNSUR TEKNIS PENUNJANG ===
+  // Kolom OK: x_ok = 214
+  // Kolom Gagal: x_gagal = 349, x_gagal_kanan = 441, x_gagal_kiri = 486
+  // Semua Y dialihkan turun -14 point dari kalibrasi sebelumnya agar masuk kotak dan tidak mengenai header
   seksiIII: {
-    'TP-A-010':  { x_ok: 300, y: 240, x_gagal: 350 },
-    'TP-B-011a': { x_ok: 300, y: 220, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TP-B-011b': { x_ok: 300, y: 200, x_gagal: 350, x_gagal_kanan: 400, x_gagal_kiri: 450 },
-    'TP-C-012':  { x_ok: 300, y: 180, x_gagal: 350 },
-    'TP-C-013':  { x_ok: 300, y: 160, x_gagal: 350 },
-    'TP-C-014':  { x_ok: 300, y: 140, x_gagal: 350 },
-    'TP-D-015':  { x_ok: 300, y: 120, x_gagal: 350 },
-    'TP-E-016':  { x_ok: 300, y: 100, x_gagal: 350 },
-    'TP-E-017':  { x_ok: 300, y: 80, x_gagal: 350 },
-    'TP-E-018':  { x_ok: 300, y: 60, x_gagal: 350 },
-    'TP-E-019':  { x_ok: 300, y: 40, x_gagal: 350 },
-    'TP-E-020':  { x_ok: 300, y: 20, x_gagal: 350 },
-    'TP-F-021':  { x_ok: 450, y: 240, x_gagal: 500 },
-    'TP-F-022':  { x_ok: 450, y: 220, x_gagal: 500 },
-    'TP-F-023':  { x_ok: 450, y: 200, x_gagal: 500 },
+    // A. PENGUKUR KECEPATAN
+    // 10. Pengukur Kecepatan (Diturunkan agar tidak menimpa header sub-seksi)
+    'TP-A-010':  { y: 310, x_ok: 214, x_gagal: 349 },
+    
+    // B. SISTEM PENERANGAN
+    // 11. Lampu Posisi
+    //     a. Depan
+    'TP-B-011a': { y: 282, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    //     b. Belakang
+    'TP-B-011b': { y: 268, x_ok: 214, x_gagal: 349, x_gagal_kanan: 441, x_gagal_kiri: 486 },
+    
+    // C. BADAN KENDARAAN
+    // 12. Kaca Spion
+    'TP-C-012':  { y: 240, x_ok: 214, x_gagal: 349 },
+    // 13. Penghapus Kaca (Wiper)
+    'TP-C-013':  { y: 226, x_ok: 214, x_gagal: 349 },
+    // 14. Klakson
+    'TP-C-014':  { y: 212, x_ok: 214, x_gagal: 349 },
+    
+    // D. KAPASITAS TEMPAT DUDUK
+    // 15. Jumlah Tempat Duduk Penumpang
+    'TP-D-015':  { y: 184, x_ok: 214, x_gagal: 349 },
+    
+    // E. PERLENGKAPAN KENDARAAN
+    // 16. Ban Cadangan
+    'TP-E-016':  { y: 156, x_ok: 214, x_gagal: 349 },
+    // 17. Segitiga Pengaman
+    'TP-E-017':  { y: 142, x_ok: 214, x_gagal: 349 },
+    // 18. Dongkrak
+    'TP-E-018':  { y: 128, x_ok: 214, x_gagal: 349 },
+    // 19. Pembuka Roda
+    'TP-E-019':  { y: 114, x_ok: 214, x_gagal: 349 },
+    // 20. Lampu Senter
+    'TP-E-020':  { y: 100, x_ok: 214, x_gagal: 349 },
+    
+    // F. TANGGAP DARURAT
+    // 21. Pintu Darurat
+    'TP-F-021':  { y: 72, x_ok: 214, x_gagal: 349 },
+    // 22. Jendela Darurat
+    'TP-F-022':  { y: 58, x_ok: 214, x_gagal: 349 },
+    // 23. Alat Pemukul/Pemecah Kaca
+    'TP-F-023':  { y: 44, x_ok: 214, x_gagal: 349 },
   },
   
+  // === KESIMPULAN ===
   kesimpulan: {
-    layakJalan:      { x: 100, y: 100, size: 14 },
-    tidakLayakJalan: { x: 300, y: 100, size: 14 },
-    // Checkboxes for sanksi
-    diijinkanOperasi: { x: 100, y: 80 },
-    peringatanPerbaiki: { x: 100, y: 60 },
-    tilangDilarang: { x: 300, y: 80 },
-    dilarangOperasi: { x: 300, y: 60 },
-    catatan: { x: 100, y: 40, size: 10 },
+    // Checkbox: LAIK JALAN (disesuaikan ke y=120)
+    layakJalan:      { x: 56, y: 120, size: 12 },
+    // Checkbox: TIDAK LAIK JALAN (disesuaikan ke y=120)
+    tidakLayakJalan: { x: 217, y: 120, size: 12 },
+    // Sanksi (disesuaikan ke y=106 dan y=92):
+    diijinkanOperasi:    { x: 56, y: 106, size: 10 },
+    tilangDilarang:      { x: 217, y: 106, size: 10 },
+    peringatanPerbaiki:  { x: 56, y: 92, size: 10 },
+    dilarangOperasi:     { x: 217, y: 92, size: 10 },
+    // Catatan (diposisikan di bawah header CATATAN pada y=108, lebar diperlebar agar muat)
+    catatan: { x: 360, y: 108, size: 8, maxWidth: 220 },
   },
   
+  // === TANDA TANGAN ===
   tandaTangan: {
-    pengemudi: { x: 80, y: 50, width: 100, height: 40 },
-    namaPengemudi: { x: 80, y: 40, size: 10 },
+    // Area tanda tangan Pengemudi (kolom tengah-kiri)
+    pengemudi: { x: 232, y: 38, width: 72, height: 24 }, // Disesuaikan agar pas di dalam kolom Pengemudi (lebar 84) tanpa melewati batas
+    namaPengemudi: { x: 272, y: 32, size: 7 }, // Geser ke x=272 (tepat setelah 'Nama :') dengan font size 7 agar tidak overflow ke kolom penguji
   }
 };

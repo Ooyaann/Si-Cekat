@@ -124,7 +124,7 @@ const ProfilAdmin = () => {
   return (
     <div className="space-y-6 pb-10 select-none animate-fade-in">
       {/* Header Profil */}
-      <section className="bg-white/80 backdrop-blur-md border border-neutral-light rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
+      <section className="bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
         <div className="relative">
           <div className="w-24 h-24 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-inner">
             <span className="material-symbols-outlined text-[48px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -139,13 +139,13 @@ const ProfilAdmin = () => {
             Administrator
           </span>
           <h2 className="text-2xl font-display font-extrabold text-neutral-dark mt-1">{displayName}</h2>
-          <p className="text-sm font-medium text-neutral-mid">{displayEmail}</p>
+          <p className="text-sm font-semibold text-slate-700">{displayEmail}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           <button 
             onClick={handleEditProfil}
-            className="flex-1 bg-white border border-neutral-light text-neutral-dark px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-neutral-light transition-all duration-200 flex items-center justify-center gap-2 btn-press"
+            className="flex-1 bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 btn-press shadow-sm"
           >
             <span className="material-symbols-outlined text-[16px]">edit</span>
             <span>Edit Profil</span>
@@ -163,7 +163,7 @@ const ProfilAdmin = () => {
       {/* Bento Grid Statistik */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Card 1: Armada */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
           <div className="flex justify-between items-center mb-2">
             <span className="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform duration-300" style={{ fontVariationSettings: "'FILL' 1" }}>
               directions_bus
@@ -172,12 +172,12 @@ const ProfilAdmin = () => {
           </div>
           <div>
             <p className="text-3xl font-bold text-neutral-dark font-mono leading-none tracking-tight">{totalArmada}</p>
-            <p className="text-neutral-mid text-[10px] font-bold uppercase mt-1 tracking-wider">Terdaftar</p>
+            <p className="text-slate-800 text-[10px] font-extrabold uppercase mt-1 tracking-wider">Terdaftar</p>
           </div>
         </div>
 
         {/* Card 2: Supir */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
           <div className="flex justify-between items-center mb-2">
             <span className="material-symbols-outlined text-purple-600 text-[28px] group-hover:scale-110 transition-transform duration-300" style={{ fontVariationSettings: "'FILL' 1" }}>
               badge
@@ -186,12 +186,12 @@ const ProfilAdmin = () => {
           </div>
           <div>
             <p className="text-3xl font-bold text-neutral-dark font-mono leading-none tracking-tight">{totalSupir}</p>
-            <p className="text-neutral-mid text-[10px] font-bold uppercase mt-1 tracking-wider">Aktif</p>
+            <p className="text-slate-800 text-[10px] font-extrabold uppercase mt-1 tracking-wider">Aktif</p>
           </div>
         </div>
 
         {/* Card 3: Laporan */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
           <div className="flex justify-between items-center mb-2">
             <span className="material-symbols-outlined text-emerald-600 text-[28px] group-hover:scale-110 transition-transform duration-300" style={{ fontVariationSettings: "'FILL' 1" }}>
               fact_check
@@ -200,21 +200,21 @@ const ProfilAdmin = () => {
           </div>
           <div>
             <p className="text-3xl font-bold text-neutral-dark font-mono leading-none tracking-tight">{totalInspeksi}</p>
-            <p className="text-neutral-mid text-[10px] font-bold uppercase mt-1 tracking-wider">Ramp Check</p>
+            <p className="text-slate-800 text-[10px] font-extrabold uppercase mt-1 tracking-wider">Ramp Check</p>
           </div>
         </div>
 
         {/* Card 4: Kelaikan */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 p-5 rounded-2xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group">
           <div className="flex justify-between items-center mb-2">
-            <span className="material-symbols-outlined text-blue-600 text-[28px] group-hover:scale-110 transition-transform duration-300" style={{ fontVariationSettings: "'FILL' 1" }}>
+            <span className="material-symbols-outlined text-primary text-[28px] group-hover:scale-110 transition-transform duration-300" style={{ fontVariationSettings: "'FILL' 1" }}>
               verified
             </span>
-            <span className="text-[10px] font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 uppercase">Kelaikan</span>
+            <span className="text-[10px] font-extrabold text-primary bg-primary/5 px-2 py-0.5 rounded border border-primary/10 uppercase">Kelaikan</span>
           </div>
           <div>
             <p className="text-3xl font-bold text-neutral-dark font-mono leading-none tracking-tight">{kelaikanRate}%</p>
-            <p className="text-neutral-mid text-[10px] font-bold uppercase mt-1 tracking-wider">Status Layak</p>
+            <p className="text-slate-800 text-[10px] font-extrabold uppercase mt-1 tracking-wider">Status Layak</p>
           </div>
         </div>
       </section>
@@ -222,13 +222,13 @@ const ProfilAdmin = () => {
       {/* Dokumen & SIM Kedaluwarsa Monitor */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Armada dengan Berkas Segera Habis */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b border-neutral-light pb-3">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-status-warning text-[22px]">feed</span>
               <h3 className="font-display font-bold text-neutral-dark text-sm">Peringatan Dokumen Armada</h3>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-neutral-light text-neutral-mid">
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-100 text-slate-800 border border-slate-200">
               {armadaBermasalah.length} Berkas
             </span>
           </div>
@@ -237,19 +237,19 @@ const ProfilAdmin = () => {
             {armadaBermasalah.map(item => (
               <div 
                 key={item.id} 
-                className="flex items-center justify-between p-3 rounded-xl bg-neutral-light/50 border border-neutral-light/70 hover:border-neutral-light transition-all duration-150"
+                className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all duration-150"
               >
                 <div>
                   <p className="text-xs font-bold text-neutral-dark font-mono uppercase leading-tight">{item.nopol}</p>
-                  <p className="text-[10px] text-neutral-mid font-semibold mt-0.5 leading-none">{item.po} &bull; {item.tipe}</p>
+                  <p className="text-[10px] text-slate-700 font-bold mt-0.5 leading-none">{item.po} &bull; {item.tipe}</p>
                 </div>
                 <div className="text-right">
                   {item.expired ? (
-                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-danger/10 text-status-danger border border-status-danger/20">
+                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-danger/10 text-status-danger border border-status-danger/25">
                       Kedaluwarsa
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-warning/10 text-status-warning-hover border border-status-warning/20">
+                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-warning/10 text-status-warning-hover border border-status-warning/25">
                       {item.sisaHari} Hari Lagi
                     </span>
                   )}
@@ -258,7 +258,7 @@ const ProfilAdmin = () => {
             ))}
 
             {armadaBermasalah.length === 0 && (
-              <div className="text-center py-10 text-xs font-medium text-neutral-mid flex flex-col items-center justify-center gap-2">
+              <div className="text-center py-10 text-xs font-bold text-slate-700 flex flex-col items-center justify-center gap-2">
                 <span className="material-symbols-outlined text-status-success text-[28px]">verified_user</span>
                 <span>Semua dokumen armada aman dan teratur.</span>
               </div>
@@ -267,13 +267,13 @@ const ProfilAdmin = () => {
         </div>
 
         {/* Supir dengan SIM Segera Habis */}
-        <div className="bg-white/80 backdrop-blur-md border border-neutral-light rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b border-neutral-light pb-3">
+        <div className="bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-200 pb-3">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-status-warning text-[22px]">badge</span>
               <h3 className="font-display font-bold text-neutral-dark text-sm">Peringatan SIM Supir</h3>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-neutral-light text-neutral-mid">
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-100 text-slate-800 border border-slate-200">
               {supirBermasalah.length} Supir
             </span>
           </div>
@@ -282,19 +282,19 @@ const ProfilAdmin = () => {
             {supirBermasalah.map(item => (
               <div 
                 key={item.id} 
-                className="flex items-center justify-between p-3 rounded-xl bg-neutral-light/50 border border-neutral-light/70 hover:border-neutral-light transition-all duration-150"
+                className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all duration-150"
               >
                 <div>
                   <p className="text-xs font-bold text-neutral-dark leading-tight">{item.nama}</p>
-                  <p className="text-[10px] text-neutral-mid font-semibold mt-0.5 leading-none">{item.tipe}</p>
+                  <p className="text-[10px] text-slate-700 font-bold mt-0.5 leading-none">{item.tipe}</p>
                 </div>
                 <div className="text-right">
                   {item.expired ? (
-                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-danger/10 text-status-danger border border-status-danger/20">
+                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-danger/10 text-status-danger border border-status-danger/25">
                       Kedaluwarsa
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-warning/10 text-status-warning-hover border border-status-warning/20">
+                    <span className="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase bg-status-warning/10 text-status-warning-hover border border-status-warning/25">
                       {item.sisaHari} Hari Lagi
                     </span>
                   )}
@@ -303,7 +303,7 @@ const ProfilAdmin = () => {
             ))}
 
             {supirBermasalah.length === 0 && (
-              <div className="text-center py-10 text-xs font-medium text-neutral-mid flex flex-col items-center justify-center gap-2">
+              <div className="text-center py-10 text-xs font-bold text-slate-700 flex flex-col items-center justify-center gap-2">
                 <span className="material-symbols-outlined text-status-success text-[28px]">verified_user</span>
                 <span>Seluruh SIM driver aktif dan berlaku.</span>
               </div>
@@ -313,14 +313,14 @@ const ProfilAdmin = () => {
       </section>
 
       {/* Logout Action Card */}
-      <section className="bg-white/80 backdrop-blur-md border border-neutral-light rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <section className="bg-white/80 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <h3 className="font-display font-bold text-neutral-dark text-sm">Keluar dari Panel Admin</h3>
-          <p className="text-xs text-neutral-mid mt-0.5">Selesaikan sesi administrasi Anda di perangkat ini secara aman.</p>
+          <p className="text-xs text-slate-700 font-semibold mt-0.5">Selesaikan sesi administrasi Anda di perangkat ini secara aman.</p>
         </div>
         <button 
           onClick={handleLogout}
-          className="w-full sm:w-auto px-6 py-3 border border-status-danger/30 text-status-danger rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-status-danger/5 transition-all duration-200 flex items-center justify-center gap-2 btn-press"
+          className="w-full sm:w-auto px-6 py-3 border border-status-danger/40 text-status-danger rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-status-danger/5 transition-all duration-200 flex items-center justify-center gap-2 btn-press shadow-sm"
         >
           <span className="material-symbols-outlined text-[18px]">logout</span>
           <span>Keluar Aplikasi</span>

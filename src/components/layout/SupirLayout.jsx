@@ -11,7 +11,7 @@ export const SupirLayout = () => {
     <div className="flex min-h-screen flex-col bg-page-bg relative overflow-hidden bg-grid-pattern">
       {/* Glowing Background Ornaments */}
       <div className="fixed top-[10%] left-[-10%] w-[450px] h-[450px] rounded-full bg-primary/8 filter blur-[100px] pointer-events-none animate-float-slow" />
-      <div className="fixed bottom-[15%] right-[-10%] w-[450px] h-[450px] rounded-full bg-indigo-500/8 filter blur-[100px] pointer-events-none animate-float-slow-reverse" />
+      <div className="fixed bottom-[15%] right-[-10%] w-[450px] h-[450px] rounded-full bg-primary-container/8 filter blur-[100px] pointer-events-none animate-float-slow-reverse" />
 
       {/* Navbar always visible (provides desktop navigation) */}
       {!isInspectionWizard && <Navbar variant="supir" />}

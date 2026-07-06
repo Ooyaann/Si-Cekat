@@ -9,31 +9,37 @@ export const BottomNav = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-neutral-light shadow-[0px_-4px_12px_rgba(30,41,59,0.05)] md:hidden safe-bottom">
-      <div className="flex h-16 w-full justify-around items-center">
+    <nav className="fixed bottom-4 left-4 right-4 z-50 bg-white/90 backdrop-blur-lg border border-slate-200/50 shadow-[0_10px_30px_rgba(15,23,42,0.08)] rounded-2xl md:hidden safe-bottom">
+      <div className="flex h-16 w-full justify-around items-center px-2">
         {navItems.map((item) => (
           <NavLink
             key={item.name}
             to={item.path}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 h-full transition-all duration-200 border-t-2 ${
+              `flex flex-col items-center justify-center flex-1 h-full transition-all duration-200 relative ${
                 isActive 
-                  ? 'text-primary border-primary' 
-                  : 'text-neutral-mid border-transparent hover:text-neutral-dark'
+                  ? 'text-primary font-extrabold' 
+                  : 'text-slate-700 hover:text-slate-950'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span 
-                  className={`material-symbols-outlined text-[22px] transition-transform duration-200 ${isActive ? 'scale-110' : ''}`}
-                  style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-                >
-                  {item.icon}
-                </span>
-                <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'font-bold' : 'font-medium'}`}>
+                <div className={`p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center ${isActive ? 'bg-primary/10 text-primary scale-105 shadow-sm' : ''}`}>
+                  <span 
+                    className="material-symbols-outlined text-[20px]"
+                    style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
+                  >
+                    {item.icon}
+                  </span>
+                </div>
+                <span className="text-[9px] font-bold tracking-wider uppercase mt-1">
                   {item.name}
                 </span>
+                {/* Active Indicator Dot */}
+                {isActive && (
+                  <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-primary" />
+                )}
               </>
             )}
           </NavLink>

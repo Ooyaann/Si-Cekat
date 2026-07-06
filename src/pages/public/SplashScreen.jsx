@@ -21,42 +21,47 @@ const SplashScreen = () => {
   }, [loading, user, navigate]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-primary text-white relative overflow-hidden select-none">
-      {/* Decorative gradient rings */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none"></div>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-tr from-primary-800 via-primary-700 to-primary-900 text-white relative overflow-hidden select-none">
+      {/* Decorative gradient rings / blobs */}
+      <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-primary/10 blur-[120px] pointer-events-none animate-float-slow" />
+      <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-primary-container/5 blur-[100px] pointer-events-none animate-float-slow-reverse" />
+      <div className="absolute inset-0 bg-grid-pattern opacity-5 pointer-events-none" />
 
-      <div className="flex flex-col items-center z-10">
-        <div className="mb-6 rounded-2xl bg-white/10 p-5 backdrop-blur-md border border-white/20 shadow-xl flex items-center justify-center animate-pulse">
+      <div className="flex flex-col items-center z-10 animate-fade-in-up">
+        {/* Glowing Logo Container */}
+        <div className="mb-6 rounded-3xl bg-white/5 p-6 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_rgba(5,150,105,0.15)] flex items-center justify-center animate-pulse-glow">
           <span 
-            className="material-symbols-outlined text-[48px] text-white"
+            className="material-symbols-outlined text-[64px] text-primary-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.6)]"
             style={{ fontVariationSettings: "'FILL' 1" }}
           >
             directions_bus
           </span>
         </div>
         
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-white mb-2">SI-CEKAT</h1>
-        <div className="h-[2px] w-12 bg-white/30 rounded mb-3"></div>
-        <p className="text-white/80 font-medium text-sm tracking-wide text-center max-w-[280px]">
+        <h1 className="font-display text-5xl font-black tracking-tight text-white mb-2 bg-gradient-to-r from-white via-primary-100 to-primary-200 bg-clip-text text-transparent">
+          SI-CEKAT
+        </h1>
+        <div className="h-[2px] w-16 bg-gradient-to-r from-primary to-primary-400 rounded mb-4" />
+        <p className="text-primary-100 font-bold text-xs uppercase tracking-widest text-center max-w-[320px]">
           Sistem Cek Armada Terpadu
         </p>
       </div>
 
       {/* Modern thin line spinner */}
-      <div className="absolute bottom-24 flex items-center space-x-2.5">
-        <span className="material-symbols-outlined text-[18px] animate-spin text-white/60">
-          sync
-        </span>
-        <span className="text-xs font-medium tracking-wider text-white/60 uppercase">Memuat Sistem...</span>
+      <div className="absolute bottom-20 flex flex-col items-center space-y-3 animate-fade-in animation-delay-300">
+        <div className="flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-primary-400/20 border-t-primary animate-spin" />
+        </div>
+        <span className="text-[10px] font-bold tracking-widest text-primary-200 uppercase">Memuat Sistem...</span>
       </div>
 
-      <div className="absolute bottom-8 text-[11px] font-medium tracking-widest text-white/40 uppercase">
-        DISHUB &copy; {new Date().getFullYear()}
+      <div className="absolute bottom-8 text-[9px] font-bold tracking-widest text-primary-300/70 uppercase">
+        DISHUB &copy; {new Date().getFullYear()} • KESELAMATAN UTAMA
       </div>
     </div>
   );
 };
 
 export default SplashScreen;
+
 

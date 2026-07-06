@@ -107,7 +107,7 @@ export const FormDataKendaraan = () => {
         </div>
       </Card>
       
-      <div className="text-sm text-neutral-500 flex items-center justify-center p-2 bg-blue-50 text-blue-800 rounded-md">
+      <div className="text-sm text-neutral-500 flex items-center justify-center p-2 bg-primary/10 text-primary rounded-md">
         <span className="mr-2">ℹ️</span> Data kendaraan otomatis terisi berdasarkan pilihan Anda.
       </div>
     </div>

@@ -8,29 +8,29 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1e40af',
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          DEFAULT: '#2563eb', // Royal Blue
+          50: '#eff6ff',      // blue-50
+          100: '#dbeafe',     // blue-100
+          200: '#bfdbfe',     // blue-200
+          300: '#93c5fd',     // blue-300
+          400: '#60a5fa',     // blue-400
+          500: '#3b82f6',     // blue-500
+          600: '#2563eb',     // blue-600
+          700: '#1d4ed8',     // blue-700
+          800: '#1e40af',     // blue-800
+          900: '#1e3a8a',     // blue-900
         },
-        'primary-container': '#1e40af',
-        'on-primary-container': '#93c5fd',
+        'primary-container': '#dbeafe',
+        'on-primary-container': '#1e3a8a',
         'page-bg': '#F8FAFC',
         'neutral-dark': '#1E293B',
         'neutral-mid': '#64748B',
         'neutral-light': '#F1F5F9',
         
         // Semantic Status
-        'status-success': '#16A34A',
-        'status-danger': '#DC2626',
-        'status-warning': '#D97706',
+        'status-success': '#059669', // emerald-600
+        'status-danger': '#dc2626',  // red-600
+        'status-warning': '#d97706', // amber-600
         
         // Tonal Layering Surfaces
         'surface': '#faf9fe',
@@ -54,9 +54,9 @@ export default {
         'on-error-container': '#93000a',
         
         // Legacy colors fallback (compatibility)
-        success: '#16A34A',
-        danger: '#DC2626',
-        warning: '#D97706',
+        success: '#059669',
+        danger: '#dc2626',
+        warning: '#d97706',
         info: '#2563EB',
       },
       fontFamily: {

@@ -5,6 +5,7 @@ import { useData } from '../../context/DataContext';
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
 import { calculateScore } from '../../utils/scoring';
+import { formItems } from '../../data/formItems';
 import { useNavigate } from 'react-router-dom';
 
 export const FormReview = () => {
@@ -122,6 +123,67 @@ export const FormReview = () => {
               </div>
             </div>
           )}
+
+          {/* Foto Dokumentasi Pendukung */}
+          {(() => {
+            const fotoOkItems = [];
+            const isOkKondisi = (k) => ['ada_berlaku', 'ok', 'ada', 'baik', 'berfungsi'].includes(k);
+
+            if (formData.seksiII) {
+              Object.entries(formData.seksiII).forEach(([kode, val]) => {
+                if (val?.foto && isOkKondisi(val?.kondisi)) {
+                  let label = kode;
+                  Object.values(formItems.seksiII).forEach(cat => {
+                    const found = cat.items.find(i => i.id === kode);
+                    if (found) label = found.label;
+                  });
+                  fotoOkItems.push({ kode, foto: val.foto, label, seksi: 'II' });
+                }
+              });
+            }
+
+            if (formData.seksiIII) {
+              Object.entries(formData.seksiIII).forEach(([kode, val]) => {
+                if (val?.foto && isOkKondisi(val?.kondisi)) {
+                  let label = kode;
+                  Object.values(formItems.seksiIII).forEach(cat => {
+                    const found = cat.items.find(i => i.id === kode);
+                    if (found) label = found.label;
+                  });
+                  fotoOkItems.push({ kode, foto: val.foto, label, seksi: 'III' });
+                }
+              });
+            }
+
+            if (fotoOkItems.length === 0) return null;
+
+            return (
+              <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 mt-2">
+                <h4 className="font-semibold text-xs text-primary-800 mb-3 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-primary">photo_library</span>
+                  Foto Dokumentasi Pendukung ({fotoOkItems.length})
+                </h4>
+                <div className="space-y-3">
+                  {fotoOkItems.map((item, idx) => (
+                    <div key={idx} className="flex gap-3 bg-white p-3 rounded-lg border border-primary/10 shadow-sm text-xs">
+                      <div className="w-14 h-14 rounded-lg border border-primary/20 overflow-hidden shrink-0 bg-neutral-100">
+                        <img src={item.foto} alt={item.label} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1 flex flex-col justify-center">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[9px] text-neutral-mid font-semibold">{item.kode}</span>
+                          <span className="px-1.5 py-0.2 bg-primary/10 text-primary rounded text-[8px] font-bold uppercase tracking-wide">
+                            Seksi {item.seksi} (OK)
+                          </span>
+                        </div>
+                        <span className="font-bold text-neutral-800 text-xs mt-1">{item.label}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm">
             <div>
