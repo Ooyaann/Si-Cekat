@@ -27,3 +27,6 @@ npm-debug.log*
 !.vscode/extensions.json
 *.suo
 *.sw?
+
+# Agent skills
+skills/
