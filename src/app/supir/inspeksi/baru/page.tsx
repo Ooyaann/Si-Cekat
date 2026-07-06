@@ -41,10 +41,11 @@ export default function InspeksiBaruPage() {
   const [sorot, setSorot] = useState<string | null>(null);
   const { toast } = useToast();
 
+  // Setiap ganti langkah, mulai dari atas halaman. Sengaja instan (bukan
+  // smooth): scroll halus dari bawah sering terpotong saat konten langkah
+  // baru dirender, sehingga terasa "tertinggal di bawah".
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [draft.langkah]);
 
   const kendaraan = useMemo(

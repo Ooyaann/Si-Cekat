@@ -41,5 +41,6 @@ full-stack:
   "Checkpoint: kondisi terakhir prototype Vite sebelum revamp ke Next.js"
 - Fitur foto dokumentasi dihapus dari rancangan; tanda tangan digital
   disimpan sebagai teks base64 di PostgreSQL
-- Koordinat overlay PDF (src/lib/pdf/field-config.ts) diwarisi dari prototype
-  dan sudah terkalibrasi dengan template resmi — jangan diubah tanpa uji cetak
+- PDF laporan dirancang dari nol dengan pdf-lib (src/lib/pdf/generator.ts) —
+  bukan lagi overlay di atas scan formulir; uji render cepat:
+  `npx tsx scratch/test-pdf.ts`

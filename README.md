@@ -189,14 +189,14 @@ src/
 │   ├── auth/              # bcrypt + JWT session + cookie
 │   ├── validators/        # Skema zod per domain
 │   ├── api/               # Helper respons, guard role, client fetch
-│   ├── pdf/               # Generator PDF formulir resmi (koordinat terkalibrasi)
+│   ├── pdf/               # Generator PDF laporan (dirancang dari nol, pdf-lib)
 │   ├── ekspor/            # Ekspor Excel/CSV laporan
 │   ├── db.ts              # PrismaClient singleton (driver adapter pg)
 │   ├── settings.ts        # Pengaturan sistem (tabel pengaturan)
 │   └── notifikasi.ts      # Notifikasi diturunkan dari data
 ├── proxy.ts               # Proteksi rute per role (middleware)
 └── fonts/                 # Inter + JetBrains Mono (self-host)
-public/templates/          # Template PDF formulir inspeksi resmi
+public/templates/          # Arsip scan formulir resmi (referensi, tidak dipakai app)
 ```
 
 ## Konvensi Penting
