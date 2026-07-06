@@ -3,7 +3,6 @@
   <rect x="29.5" y="37.5" width="8" height="7" rx="2.8" fill="#152740"/>
   <rect x="6" y="4" width="36" height="36" rx="10" fill="#203c56"/>
   <rect x="11" y="10" width="26" height="14" rx="4" fill="#e2edf6"/>
-  <path d="M17.8 17 L22 21 L30.2 12.8" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="29.6" width="8" height="3" rx="1.5" fill="#35597c"/>
   <circle cx="13.6" cy="31.1" r="2.7" fill="#f5b62e"/>
   <circle cx="34.4" cy="31.1" r="2.7" fill="#f5b62e"/>

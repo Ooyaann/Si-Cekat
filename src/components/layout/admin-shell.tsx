@@ -145,16 +145,16 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
   };
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-64 bg-slate-50/50">
       {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/80 bg-primary-950 shadow-[4px_0_20px_rgba(0,0,0,0.03)] lg:block">
         <Sidebar pathname={pathname} nama={nama} />
       </aside>
 
       {/* Drawer mobile */}
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-950/40" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-xs" onClick={() => setDrawer(false)} />
           <motion.aside
             initial={{ x: -60, opacity: 0.5 }}
             animate={{ x: 0, opacity: 1 }}
@@ -175,32 +175,32 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
       )}
 
       {/* Topbar */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm md:px-6">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md md:px-6 shadow-sm shadow-slate-100/40">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             aria-label="Buka menu"
             onClick={() => setDrawer(true)}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 active:scale-95 lg:hidden"
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100/80 active:scale-95 lg:hidden"
           >
             <Menu className="size-5" />
           </button>
-          <p className="truncate text-sm font-bold text-slate-800">{judulHalaman(pathname)}</p>
+          <p className="truncate text-sm font-black text-slate-800 tracking-tight">{judulHalaman(pathname)}</p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/admin/notifikasi"
             aria-label="Notifikasi"
-            className="relative rounded-lg p-2 text-slate-500 transition-all hover:bg-slate-100 active:scale-95"
+            className="relative rounded-lg p-2 text-slate-500 border border-slate-200/60 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-700 transition-all active:scale-95 shadow-xs"
           >
-            <Bell className="size-5" />
+            <Bell className="size-4.5" />
             {(notif?.belumDibaca ?? 0) > 0 && (
               <motion.span
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                className="tnum absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
+                className="tnum absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-extrabold text-white border border-white"
               >
                 {notif!.belumDibaca > 99 ? '99+' : notif!.belumDibaca}
               </motion.span>
@@ -209,12 +209,12 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
 
           <Link
             href="/admin/profil"
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-slate-100"
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 border border-slate-200/60 bg-slate-50/50 hover:bg-slate-100 active:scale-98 transition-all shadow-xs"
           >
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800">
+            <span className="flex size-6.5 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800">
               {nama.slice(0, 1).toUpperCase()}
             </span>
-            <span className="hidden text-sm font-semibold text-slate-700 sm:block">{nama}</span>
+            <span className="hidden text-xs font-bold text-slate-700 sm:block">{nama}</span>
           </Link>
 
           <button
@@ -222,14 +222,14 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
             onClick={keluar}
             aria-label="Keluar"
             title="Keluar"
-            className="rounded-lg p-2 text-slate-500 transition-all hover:bg-red-50 hover:text-red-600 active:scale-95"
+            className="rounded-lg p-2 text-slate-500 border border-slate-200/60 bg-slate-50/50 hover:bg-red-50 hover:text-red-600 hover:border-red-200/40 transition-all active:scale-95 shadow-xs"
           >
-            <LogOut className="size-5" />
+            <LogOut className="size-4.5" />
           </button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] p-4 md:p-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1440px] p-4 md:p-6">{children}</main>
     </div>
   );
 }

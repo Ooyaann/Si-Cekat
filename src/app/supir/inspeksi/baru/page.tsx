@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -40,6 +40,12 @@ export default function InspeksiBaruPage() {
   const [hasil, setHasil] = useState<HasilSubmitInspeksi | null>(null);
   const [sorot, setSorot] = useState<string | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [draft.langkah]);
 
   const kendaraan = useMemo(
     () => (kendaraanList ?? []).find((k) => k.id === draft.kendaraanId),
@@ -89,7 +95,6 @@ export default function InspeksiBaruPage() {
   const lanjut = () => {
     if (lanjutOk) {
       ubah({ langkah: draft.langkah + 1 });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (draft.langkah >= 2 && draft.langkah <= 4) {
@@ -112,7 +117,6 @@ export default function InspeksiBaruPage() {
 
   const kembali = () => {
     ubah({ langkah: draft.langkah - 1 });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
