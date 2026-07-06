@@ -1,0 +1,296 @@
+// SI-CEKAT — Skema database PostgreSQL (Supabase)
+//
+// Prinsip desain:
+// - Hasil inspeksi dinormalisasi per item (InspeksiItem) supaya rekap 31 parameter
+//   bisa dihitung langsung lewat SQL, bukan di client.
+// - Data yang tampil di laporan (trayek, jenis angkutan) di-snapshot ke record
+//   inspeksi agar laporan lama tidak berubah ketika data kendaraan diedit.
+// - Semua perubahan penting tercatat di AuditLog untuk transparansi.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Koneksi database dikonfigurasi di prisma.config.ts (CLI/migrasi)
+// dan src/lib/db.ts (runtime, lewat driver adapter).
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Akun & peran
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  SUPIR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique // admin: username biasa; supir: kode supir (mis. DRV-0001)
+  passwordHash String
+  role         Role
+  nama         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  supir          Supir?
+  auditLogs      AuditLog[]
+  notifDibaca    NotifikasiBaca[]
+  notifState     NotifikasiState?
+  perbaikanInput Perbaikan[]      @relation("PerbaikanDicatatOleh")
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Master data
+// ---------------------------------------------------------------------------
+
+enum StatusAktif {
+  AKTIF
+  NONAKTIF
+}
+
+model Supir {
+  id             String      @id @default(cuid())
+  kode           String      @unique // DRV-0001 — dipakai supir untuk login
+  userId         String      @unique
+  nomorSIM       String      @unique
+  tipeSIM        String // "B1 Umum" | "B2 Umum"
+  masaBerlakuSIM DateTime    @db.Date
+  tanggalLahir   DateTime?   @db.Date
+  telepon        String?
+  alamat         String?
+  status         StatusAktif @default(AKTIF)
+
+  kendaraanAktifId String?
+
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kendaraanAktif Kendaraan? @relation(fields: [kendaraanAktifId], references: [id], onDelete: SetNull)
+  inspeksi       Inspeksi[]
+
+  @@map("supir")
+}
+
+enum JenisAngkutan {
+  AKAP
+  AKDP
+  PARIWISATA
+}
+
+model Kendaraan {
+  id            String        @id @default(cuid())
+  kode          String        @unique // KND-0001
+  nomorPolisi   String        @unique
+  namaPO        String
+  merk          String // mis. "Mercedes-Benz"
+  model         String // mis. "OH 1626L"
+  tahun         Int
+  kapasitas     Int
+  jenisAngkutan JenisAngkutan
+  trayek        String?
+  lokasiPool    String?
+  status        StatusAktif   @default(AKTIF)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  dokumen    DokumenKendaraan[]
+  inspeksi   Inspeksi[]
+  supirAktif Supir[]
+  perbaikan  Perbaikan[]
+
+  @@map("kendaraan")
+}
+
+enum JenisDokumen {
+  STUK // Kartu Uji / KIR
+  KP_REGULER
+  KP_CADANGAN
+  ASURANSI
+}
+
+model DokumenKendaraan {
+  id            String       @id @default(cuid())
+  kendaraanId   String
+  jenis         JenisDokumen
+  nomor         String?
+  berlakuSampai DateTime?    @db.Date
+  updatedAt     DateTime     @updatedAt
+
+  kendaraan Kendaraan @relation(fields: [kendaraanId], references: [id], onDelete: Cascade)
+
+  @@unique([kendaraanId, jenis])
+  @@index([berlakuSampai])
+  @@map("dokumen_kendaraan")
+}
+
+// ---------------------------------------------------------------------------
+// Inspeksi (Ramp Check)
+// ---------------------------------------------------------------------------
+
+enum StatusInspeksi {
+  LAYAK
+  PERINGATAN
+  TIDAK_LAYAK
+}
+
+enum Sanksi {
+  DIIJINKAN_OPERASIONAL
+  PERINGATAN_PERBAIKI
+  DILARANG_OPERASIONAL
+  TILANG_DILARANG_OPERASIONAL
+}
+
+enum LokasiTipe {
+  POOL
+  TERMINAL
+  LAINNYA
+}
+
+enum Seksi {
+  I // Administrasi
+  II // Teknis Utama
+  III // Teknis Penunjang
+}
+
+model Inspeksi {
+  id          String     @id @default(cuid())
+  nomor       String     @unique // RC-20260706-001
+  supirId     String
+  kendaraanId String
+  tanggal     DateTime   @db.Date
+  waktuMulai  DateTime
+  waktuSubmit DateTime
+  durasiDetik Int
+  lokasiTipe  LokasiTipe
+  lokasiNama  String
+  catatan     String?
+  tandaTangan String // data URL PNG tanda tangan supir
+
+  // Snapshot data kendaraan saat inspeksi (laporan lama tidak ikut berubah)
+  snapshotTrayek        String?
+  snapshotJenisAngkutan JenisAngkutan
+
+  // Hasil penilaian (dihitung DI SERVER, bukan dari client)
+  statusFinal StatusInspeksi
+  sanksi      Sanksi
+  skorPersen  Int
+
+  createdAt DateTime @default(now())
+
+  supir     Supir          @relation(fields: [supirId], references: [id], onDelete: Restrict)
+  kendaraan Kendaraan      @relation(fields: [kendaraanId], references: [id], onDelete: Restrict)
+  items     InspeksiItem[]
+  perbaikan Perbaikan[]
+
+  @@index([tanggal])
+  @@index([supirId])
+  @@index([kendaraanId])
+  @@index([statusFinal])
+  @@map("inspeksi")
+}
+
+model InspeksiItem {
+  id         String  @id @default(cuid())
+  inspeksiId String
+  itemKode   String // ADM-001, TU-A-001a, TP-E-016, ...
+  seksi      Seksi
+  ok         Boolean
+  kondisi    String // nilai mentah pilihan supir: ada_berlaku, tidak_berlaku, ok, dst.
+  // Untuk item kanan/kiri (lampu, ban): null berarti tidak relevan
+  detailKanan Boolean?
+  detailKiri  Boolean?
+  keterangan  String? // info tambahan, mis. tipe SIM yang dibawa
+
+  inspeksi Inspeksi @relation(fields: [inspeksiId], references: [id], onDelete: Cascade)
+
+  @@unique([inspeksiId, itemKode])
+  @@index([itemKode, ok])
+  @@map("inspeksi_item")
+}
+
+// ---------------------------------------------------------------------------
+// Tindak lanjut perbaikan
+// ---------------------------------------------------------------------------
+
+enum StatusPerbaikan {
+  MENUNGGU
+  SELESAI
+}
+
+model Perbaikan {
+  id             String          @id @default(cuid())
+  kendaraanId    String
+  inspeksiId     String?
+  itemKode       String? // parameter uji yang diperbaiki
+  deskripsi      String
+  status         StatusPerbaikan @default(MENUNGGU)
+  tanggalSelesai DateTime?       @db.Date
+  catatan        String?
+  dicatatOlehId  String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  kendaraan   Kendaraan @relation(fields: [kendaraanId], references: [id], onDelete: Cascade)
+  inspeksi    Inspeksi? @relation(fields: [inspeksiId], references: [id], onDelete: SetNull)
+  dicatatOleh User?     @relation("PerbaikanDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("perbaikan")
+}
+
+// ---------------------------------------------------------------------------
+// Notifikasi (list-nya diturunkan dari data; hanya status baca yang disimpan)
+// ---------------------------------------------------------------------------
+
+model NotifikasiBaca {
+  id        String   @id @default(cuid())
+  userId    String
+  notifKey  String // kunci deterministik, mis. "tl:<inspeksiId>", "doc-stuk:<kendaraanId>"
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, notifKey])
+  @@map("notifikasi_baca")
+}
+
+model NotifikasiState {
+  userId    String    @id
+  clearedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifikasi_state")
+}
+
+// ---------------------------------------------------------------------------
+// Pengaturan sistem & audit
+// ---------------------------------------------------------------------------
+
+model Pengaturan {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("pengaturan")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  aksi      String // CREATE | UPDATE | DELETE | LOGIN | dst.
+  entitas   String // "kendaraan", "supir", "inspeksi", ...
+  entitasId String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entitas, entitasId])
+  @@index([createdAt])
+  @@map("audit_log")
+}
