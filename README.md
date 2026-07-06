@@ -57,11 +57,48 @@ Daftar item kritis (bawaan: seluruh Seksi I & II) dan ambang skor dapat diubah a
 
 ## Menjalankan Secara Lokal
 
-### 1. Prasyarat
-- Node.js 20+ dan npm
-- Akun [Supabase](https://supabase.com) (gratis)
+Prasyarat: Node.js 20+ dan npm. Database bisa **lokal** (paling cepat, tanpa
+instal apa pun) atau **Supabase** (sama dengan production).
 
-### 2. Buat project Supabase
+### Opsi A — Database lokal, tanpa instalasi (disarankan untuk development)
+
+Memakai *Prisma Dev*: PostgreSQL lokal yang berjalan lewat npm, tanpa Docker
+dan tanpa instal PostgreSQL.
+
+```bash
+npm install
+npm run db:local    # nyalakan database lokal (ulangi setiap habis restart komputer)
+cp .env.example .env
+```
+
+Isi `.env` dengan koneksi lokal (URL persis seperti ini):
+
+```env
+DATABASE_URL="postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"
+DIRECT_URL="postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"
+AUTH_SECRET="<string acak min. 32 karakter>"
+SEED_ADMIN_USERNAME="admin"
+SEED_ADMIN_PASSWORD="<password admin>"
+```
+
+> Catatan: port database ditetapkan saat server `sicekat` pertama dibuat dan
+> selanjutnya stabil. Bila di mesin Anda portnya berbeda, jalankan
+> `npx prisma dev ls` dan salin URL `TCP` yang tampil.
+
+Lalu:
+
+```bash
+npm run db:deploy   # buat semua tabel
+npm run db:seed     # isi data contoh
+npm run dev         # buka http://localhost:3000
+```
+
+Data tersimpan permanen di komputer Anda antar-restart (jalankan
+`npm run db:local` lagi setelah komputer dinyalakan ulang).
+
+### Opsi B — Supabase (database yang sama dengan production)
+
+#### 1. Buat project Supabase
 1. Buka [supabase.com/dashboard](https://supabase.com/dashboard) → **New Project**
 2. Isi nama (mis. `si-cekat`), buat **Database Password** yang kuat (catat!), pilih region terdekat (Singapore / `ap-southeast-1`)
 3. Setelah project jadi: klik tombol **Connect** di atas dashboard → tab **ORMs** → pilih **Prisma**
@@ -69,7 +106,7 @@ Daftar item kritis (bawaan: seluruh Seksi I & II) dan ambang skor dapat diubah a
    - **Transaction pooler** (port `6543`) → untuk `DATABASE_URL`
    - **Session pooler / Direct** (port `5432`) → untuk `DIRECT_URL`
 
-### 3. Konfigurasi environment
+#### 2. Konfigurasi environment
 ```bash
 cp .env.example .env
 ```
@@ -79,20 +116,15 @@ Isi `.env`:
   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
 - `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD` — kredensial admin pertama
 
-### 4. Instal, migrasi, seed
+#### 3. Instal, migrasi, seed, jalankan
 ```bash
 npm install
 npm run db:deploy   # jalankan migrasi SQL ke Supabase
 npm run db:seed     # isi data contoh (admin, 3 supir, 4 bus, riwayat inspeksi)
+npm run dev         # buka http://localhost:3000
 ```
 
-### 5. Jalankan
-```bash
-npm run dev
-```
-Buka `http://localhost:3000`.
-
-**Akun contoh hasil seed:**
+### Akun contoh hasil seed
 
 | Peran | Login | Kata sandi |
 | --- | --- | --- |
