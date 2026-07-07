@@ -33,6 +33,9 @@ model User {
   passwordHash String
   role         Role
   nama         String
+  // Perlindungan brute force: 5x gagal beruntun mengunci akun sementara
+  gagalLogin     Int       @default(0)
+  terkunciSampai DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

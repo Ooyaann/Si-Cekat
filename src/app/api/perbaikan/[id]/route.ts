@@ -2,9 +2,38 @@ import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
 import { requireAuth } from '@/lib/api/guard';
 import { perbaikanUpdateSchema } from '@/lib/validators/perbaikan';
+import { getSettings } from '@/lib/settings';
 import { catatAudit } from '@/lib/audit';
 
 type Params = { id: string };
+
+type TxClient = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+
+/**
+ * Bebaskan kendaraan DITAHAN bila seluruh perbaikannya sudah tidak MENUNGGU.
+ * Saat mode verifikasi ketat aktif, status dibiarkan DITAHAN — kendaraan baru
+ * AKTIF setelah lulus inspeksi ulang (lihat POST /api/inspeksi).
+ *
+ * `verifikasiKetat` diambil pemanggil SEBELUM transaksi dibuka — memanggil
+ * getSettings() (koneksi terpisah) di dalam transaksi bisa deadlock.
+ */
+async function cobaBebaskanKendaraan(
+  tx: TxClient,
+  kendaraanId: string,
+  verifikasiKetat: boolean,
+): Promise<void> {
+  if (verifikasiKetat) return;
+  const menunggu = await tx.perbaikan.count({ where: { kendaraanId, status: 'MENUNGGU' } });
+  if (menunggu > 0) return;
+
+  const kendaraan = await tx.kendaraan.findUnique({
+    where: { id: kendaraanId },
+    select: { status: true },
+  });
+  if (kendaraan?.status === 'DITAHAN') {
+    await tx.kendaraan.update({ where: { id: kendaraanId }, data: { status: 'AKTIF' } });
+  }
+}
 
 /** PATCH /api/perbaikan/[id] — perbarui/selesaikan perbaikan (admin). */
 export const PATCH = handleApi<Params>(async (req, ctx) => {
@@ -23,6 +52,8 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
         ? null
         : input.tanggalSelesai;
 
+  const { verifikasiKetat } = await getSettings();
+
   const perbaikan = await db.$transaction(async (tx) => {
     const updated = await tx.perbaikan.update({
       where: { id },
@@ -39,19 +70,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
       },
     });
 
-    const perbaikanAktifCount = await tx.perbaikan.count({
-      where: {
-        kendaraanId: updated.kendaraanId,
-        status: 'MENUNGGU',
-      },
-    });
-
-    if (perbaikanAktifCount === 0 && updated.kendaraan.status === 'DITAHAN') {
-      await tx.kendaraan.update({
-        where: { id: updated.kendaraanId },
-        data: { status: 'AKTIF' },
-      });
-    }
+    await cobaBebaskanKendaraan(tx, updated.kendaraanId, verifikasiKetat);
 
     return updated;
   });
@@ -67,12 +86,21 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
   return jsonOk(perbaikan);
 });
 
-/** DELETE /api/perbaikan/[id] — hapus log perbaikan (admin). */
+/**
+ * DELETE /api/perbaikan/[id] — hapus log perbaikan (admin).
+ * Ikut mengecek pembebasan kendaraan: bila log MENUNGGU terakhir dihapus,
+ * kendaraan DITAHAN tidak boleh menggantung selamanya.
+ */
 export const DELETE = handleApi<Params>(async (_req, ctx) => {
   const session = await requireAuth('ADMIN');
   const { id } = await ctx.params;
 
-  await db.perbaikan.delete({ where: { id } });
+  const { verifikasiKetat } = await getSettings();
+
+  await db.$transaction(async (tx) => {
+    const dihapus = await tx.perbaikan.delete({ where: { id }, select: { kendaraanId: true } });
+    await cobaBebaskanKendaraan(tx, dihapus.kendaraanId, verifikasiKetat);
+  });
 
   await catatAudit({ userId: session.id, aksi: 'DELETE', entitas: 'perbaikan', entitasId: id });
 

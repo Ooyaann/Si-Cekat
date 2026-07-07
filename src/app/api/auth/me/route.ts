@@ -24,7 +24,15 @@ export const GET = handleApi(async () => {
           telepon: true,
           status: true,
           kendaraanAktif: {
-            select: { id: true, kode: true, nomorPolisi: true, namaPO: true, merk: true, model: true },
+            select: {
+              id: true,
+              kode: true,
+              nomorPolisi: true,
+              namaPO: true,
+              merk: true,
+              model: true,
+              status: true,
+            },
           },
         },
       },

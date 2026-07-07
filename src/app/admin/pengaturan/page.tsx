@@ -23,6 +23,7 @@ export default function PengaturanSistemPage() {
   const [ambangDokumenHari, setAmbangDokumenHari] = useState('30');
   const [ambangDurasiDetik, setAmbangDurasiDetik] = useState('120');
   const [notifAktif, setNotifAktif] = useState(true);
+  const [verifikasiKetat, setVerifikasiKetat] = useState(false);
   const [itemKritis, setItemKritis] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function PengaturanSistemPage() {
       setAmbangDokumenHari(String(data.ambangDokumenHari));
       setAmbangDurasiDetik(String(data.ambangDurasiDetik));
       setNotifAktif(data.notifAktif);
+      setVerifikasiKetat(data.verifikasiKetat);
       setItemKritis(new Set(data.itemKritis));
     }
   }, [data]);
@@ -54,6 +56,7 @@ export default function PengaturanSistemPage() {
         ambangDokumenHari: Number(ambangDokumenHari),
         ambangDurasiDetik: Number(ambangDurasiDetik),
         notifAktif,
+        verifikasiKetat,
         itemKritis: Array.from(itemKritis),
       },
       {
@@ -129,8 +132,8 @@ export default function PengaturanSistemPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Notifikasi" />
-          <CardBody>
+          <CardHeader title="Notifikasi & Siklus Perbaikan" />
+          <CardBody className="space-y-4">
             <label className="flex cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
@@ -140,6 +143,18 @@ export default function PengaturanSistemPage() {
               />
               <span className="text-sm font-medium text-slate-700">
                 Aktifkan pusat notifikasi (armada tidak layak, dokumen habis, indikasi pengisian cepat)
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={verifikasiKetat}
+                onChange={(e) => setVerifikasiKetat(e.target.checked)}
+                className="mt-0.5 size-4 rounded border-slate-300 accent-primary-700"
+              />
+              <span className="text-sm font-medium text-slate-700">
+                Mode verifikasi ketat — armada yang ditahan tidak otomatis aktif saat perbaikan
+                selesai; wajib <strong>lulus inspeksi ulang</strong> terlebih dahulu
               </span>
             </label>
           </CardBody>

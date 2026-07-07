@@ -94,8 +94,21 @@ export const POST = handleApi(async (req) => {
     throw new ApiError(403, 'Akun supir tidak aktif');
   }
   if (!kendaraan) throw new ApiError(404, 'Kendaraan tidak ditemukan');
-  if (kendaraan.status !== 'AKTIF') {
+  if (kendaraan.status === 'NONAKTIF') {
     throw new ApiError(409, 'Kendaraan berstatus nonaktif — tidak bisa diinspeksi');
+  }
+  if (kendaraan.status === 'DITAHAN') {
+    // Bus ditahan hanya boleh diinspeksi ULANG (verifikasi) bila seluruh
+    // perbaikannya sudah ditandai selesai
+    const perbaikanMenunggu = await db.perbaikan.count({
+      where: { kendaraanId: kendaraan.id, status: 'MENUNGGU' },
+    });
+    if (perbaikanMenunggu > 0) {
+      throw new ApiError(
+        409,
+        'Kendaraan sedang ditahan menunggu perbaikan — hubungi petugas admin',
+      );
+    }
   }
 
   // Waktu & durasi dihitung server (client hanya memberi tahu kapan form dibuka)
@@ -162,11 +175,17 @@ export const POST = handleApi(async (req) => {
         },
       });
 
-      // 1. Jika TIDAK_LAYAK, ubah status kendaraan menjadi DITAHAN
+      // 1. Jika TIDAK_LAYAK, tahan kendaraan. Sebaliknya, kendaraan DITAHAN
+      //    yang lulus inspeksi ulang (bukan TIDAK_LAYAK) dibebaskan kembali.
       if (hasil.statusFinal === 'TIDAK_LAYAK') {
         await tx.kendaraan.update({
           where: { id: kendaraan.id },
           data: { status: 'DITAHAN' },
+        });
+      } else if (kendaraan.status === 'DITAHAN') {
+        await tx.kendaraan.update({
+          where: { id: kendaraan.id },
+          data: { status: 'AKTIF' },
         });
       }
 

@@ -13,7 +13,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ScrollText,
   Settings,
+  ShieldUser,
   UserCircle,
   Users,
   Wrench,
@@ -50,6 +52,8 @@ const NAV: { group: string; items: { href: string; label: string; icon: React.El
   {
     group: 'Sistem',
     items: [
+      { href: '/admin/audit', label: 'Riwayat Aktivitas', icon: ScrollText },
+      { href: '/admin/akun', label: 'Akun Admin', icon: ShieldUser },
       { href: '/admin/pengaturan', label: 'Pengaturan', icon: Settings },
       { href: '/admin/profil', label: 'Profil Saya', icon: UserCircle },
     ],

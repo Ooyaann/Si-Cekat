@@ -8,6 +8,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "db:local": "prisma dev -n sicekat -d",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -41,6 +43,7 @@
     "prisma": "^7.8.0",
     "tailwindcss": "^4.3.2",
     "tsx": "^4.23.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
   }
 }

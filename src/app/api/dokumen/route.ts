@@ -26,7 +26,8 @@ export const GET = handleApi(async () => {
 
   const [kendaraanRows, supirRows] = await Promise.all([
     db.kendaraan.findMany({
-      where: { status: 'AKTIF' },
+      // Bus DITAHAN tetap dilacak dokumennya — hanya NONAKTIF yang dikecualikan
+      where: { status: { not: 'NONAKTIF' } },
       select: {
         id: true,
         kode: true,

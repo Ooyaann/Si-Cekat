@@ -196,6 +196,7 @@ function LangkahKendaraan({
             {kendaraanList.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.nomorPolisi} · {k.namaPO} ({k.merk} {k.model})
+                {k.status === 'DITAHAN' ? ' — VERIFIKASI ULANG' : ''}
               </option>
             ))}
           </Select>

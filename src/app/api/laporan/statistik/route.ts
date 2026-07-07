@@ -58,11 +58,11 @@ export const GET = handleApi(async (req) => {
     db.dokumenKendaraan.count({
       where: {
         berlakuSampai: { gt: new Date(), lte: batasDokumen },
-        kendaraan: { status: 'AKTIF' },
+        kendaraan: { status: { not: 'NONAKTIF' } },
       },
     }),
     db.dokumenKendaraan.count({
-      where: { berlakuSampai: { lte: new Date() }, kendaraan: { status: 'AKTIF' } },
+      where: { berlakuSampai: { lte: new Date() }, kendaraan: { status: { not: 'NONAKTIF' } } },
     }),
     db.perbaikan.count({ where: { status: 'MENUNGGU' } }),
     db.inspeksi.count({ where: { tanggal: hariIni } }),

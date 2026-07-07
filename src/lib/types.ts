@@ -30,6 +30,7 @@ export interface MeDto {
       namaPO: string;
       merk: string;
       model: string;
+      status: StatusAktif;
     } | null;
   } | null;
 }
@@ -244,10 +245,37 @@ export interface PerbaikanDto {
   dicatatOleh: { nama: string } | null;
 }
 
+export interface AkunAdminDto {
+  id: string;
+  username: string;
+  nama: string;
+  createdAt: string;
+  terkunciSampai: string | null;
+}
+
+export interface AuditRowDto {
+  id: string;
+  aksi: string;
+  entitas: string;
+  entitasId: string | null;
+  detail: Record<string, unknown> | null;
+  createdAt: string;
+  user: { nama: string; username: string; role: 'ADMIN' | 'SUPIR' } | null;
+}
+
+export interface AuditListDto {
+  rows: AuditRowDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface PengaturanDto {
   batasSkorLayak: number;
   ambangDokumenHari: number;
   ambangDurasiDetik: number;
   notifAktif: boolean;
+  verifikasiKetat: boolean;
   itemKritis: string[];
 }

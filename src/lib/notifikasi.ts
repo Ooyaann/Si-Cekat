@@ -53,7 +53,8 @@ export async function getNotifikasiUntukAdmin(userId: string): Promise<Notifikas
       },
     }),
     db.kendaraan.findMany({
-      where: { status: 'AKTIF' },
+      // Termasuk bus DITAHAN — dokumennya tetap berjalan masa berlakunya
+      where: { status: { not: 'NONAKTIF' } },
       select: { id: true, nomorPolisi: true, namaPO: true, dokumen: true },
     }),
     db.supir.findMany({

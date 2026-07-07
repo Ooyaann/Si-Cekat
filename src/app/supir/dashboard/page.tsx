@@ -59,6 +59,18 @@ export default function DashboardSupirPage() {
         </CardBody>
       </Card>
 
+      {/* Peringatan bus ditahan */}
+      {bus?.status === 'DITAHAN' && (
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-600" />
+          <p className="text-sm text-red-800">
+            Bus Anda (<strong className="font-mono">{bus.nomorPolisi}</strong>) sedang{' '}
+            <strong>ditahan</strong> karena dinyatakan tidak layak jalan. Bus dapat dioperasikan
+            kembali setelah perbaikan selesai diverifikasi petugas.
+          </p>
+        </div>
+      )}
+
       {/* Peringatan SIM */}
       {sisaSim !== null && sisaSim <= 30 && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 shadow-sm">

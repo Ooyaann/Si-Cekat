@@ -21,10 +21,18 @@ export const GET = handleApi(async (req) => {
 
   if (session.role === 'SUPIR') {
     const rows = await db.kendaraan.findMany({
-      where: { status: 'AKTIF' },
+      // AKTIF + bus DITAHAN yang seluruh perbaikannya selesai (siap
+      // diinspeksi ulang sebagai verifikasi)
+      where: {
+        OR: [
+          { status: 'AKTIF' },
+          { status: 'DITAHAN', perbaikan: { none: { status: 'MENUNGGU' } } },
+        ],
+      },
       select: {
         id: true,
         kode: true,
+        status: true,
         nomorPolisi: true,
         namaPO: true,
         merk: true,

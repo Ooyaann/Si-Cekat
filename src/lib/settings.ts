@@ -15,6 +15,11 @@ export interface SystemSettings {
   ambangDurasiDetik: number;
   /** Master switch notifikasi. */
   notifAktif: boolean;
+  /**
+   * Mode verifikasi ketat: kendaraan DITAHAN tidak otomatis AKTIF saat
+   * perbaikan selesai — wajib lulus inspeksi ulang terlebih dahulu.
+   */
+  verifikasiKetat: boolean;
   /** Kode item yang dianggap kritis (gagal = TIDAK LAYAK). */
   itemKritis: string[];
 }
@@ -24,6 +29,7 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   ambangDokumenHari: 30,
   ambangDurasiDetik: 120,
   notifAktif: true,
+  verifikasiKetat: false,
   itemKritis: DEFAULT_ITEM_KRITIS,
 };
 
@@ -32,6 +38,7 @@ const SETTING_KEYS: Record<keyof SystemSettings, string> = {
   ambangDokumenHari: 'ambang_dokumen_hari',
   ambangDurasiDetik: 'ambang_durasi_detik',
   notifAktif: 'notif_aktif',
+  verifikasiKetat: 'verifikasi_ketat',
   itemKritis: 'item_kritis',
 };
 

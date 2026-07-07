@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, FileDown, FileSpreadsheet, X } from 'lucide-react';
+import { Check, FileDown, FileSpreadsheet, FileText, X } from 'lucide-react';
 import { useRekap } from '@/hooks/queries';
 import { SEMUA_ITEM } from '@/lib/inspeksi/form-items';
 import { eksporCsv, eksporExcel } from '@/lib/ekspor/laporan';
@@ -59,6 +59,21 @@ export default function LaporanBerkalaPage() {
     toast('sukses', `${rows.length} baris diekspor ke CSV`);
   };
 
+  const kePdf = async () => {
+    if (rows.length === 0) return toast('peringatan', 'Tidak ada data untuk diekspor');
+    setMengekspor(true);
+    try {
+      const { unduhPdfRekap } = await import('@/lib/pdf/rekap');
+      const periode = `${formatTanggal(dari)} - ${formatTanggal(sampai)}`;
+      await unduhPdfRekap(rows, periode);
+      toast('sukses', 'Rekap PDF berhasil diunduh');
+    } catch {
+      toast('gagal', 'Gagal membuat rekap PDF');
+    } finally {
+      setMengekspor(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -68,6 +83,14 @@ export default function LaporanBerkalaPage() {
           <>
             <Button variant="secondary" onClick={keCsv} disabled={isLoading || rows.length === 0}>
               <FileDown className="size-4" /> CSV
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={kePdf}
+              loading={mengekspor}
+              disabled={isLoading || rows.length === 0}
+            >
+              <FileText className="size-4" /> Rekap PDF
             </Button>
             <Button onClick={keExcel} loading={mengekspor} disabled={isLoading || rows.length === 0}>
               <FileSpreadsheet className="size-4" /> Ekspor Excel

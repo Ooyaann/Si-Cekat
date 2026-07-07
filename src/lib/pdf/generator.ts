@@ -4,7 +4,7 @@
  * berwarna, tabel 31 parameter per seksi, catatan, tanda tangan, dan footer
  * bernomor halaman. Ukuran A4, otomatis pindah halaman.
  */
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb, type RGB } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import type { InspeksiDetailDto, InspeksiItemDto } from '../types';
 import { SEKSI_UJI, type ItemUji } from '../inspeksi/form-items';
 import {
@@ -15,169 +15,24 @@ import {
   formatTanggalLengkap,
   formatWaktu,
 } from '../format';
-
-// ---------------------------------------------------------------------------
-// Palet & konstanta layout
-// ---------------------------------------------------------------------------
-
-function hex(kode: string): RGB {
-  const n = parseInt(kode.slice(1), 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-}
-
-const WARNA = {
-  navyGelap: hex('#152740'),
-  navy: hex('#203c56'),
-  biruMuda: hex('#92bede'),
-  biruPucat: hex('#e8f0f8'),
-  amberLampu: hex('#f5b62e'),
-  teks: hex('#1e293b'),
-  redup: hex('#64748b'),
-  garis: hex('#cbd5e1'),
-  zebra: hex('#f4f6f9'),
-  putih: rgb(1, 1, 1),
-  hijau: hex('#15803d'),
-  hijauBg: hex('#e7f6ec'),
-  amber: hex('#b45309'),
-  amberBg: hex('#fdf3d7'),
-  merah: hex('#b91c1c'),
-  merahBg: hex('#fdeaea'),
-};
-
-const A4 = { lebar: 595.28, tinggi: 841.89 };
-const MARGIN = 42;
-const LEBAR_ISI = A4.lebar - MARGIN * 2;
-
-// ---------------------------------------------------------------------------
-// Util gambar
-// ---------------------------------------------------------------------------
-
-/** Path SVG persegi membulat (koordinat lokal, y ke bawah). */
-function pathKotak(w: number, h: number, r: number): string {
-  return [
-    `M ${r},0 H ${w - r}`,
-    `A ${r} ${r} 0 0 1 ${w},${r} V ${h - r}`,
-    `A ${r} ${r} 0 0 1 ${w - r},${h} H ${r}`,
-    `A ${r} ${r} 0 0 1 0,${h - r} V ${r}`,
-    `A ${r} ${r} 0 0 1 ${r},0 Z`,
-  ].join(' ');
-}
-
-/** Logomark bus (varian terang untuk latar navy), dianchor kiri-atas. */
-function gambarLogo(page: PDFPage, x: number, yAtas: number, ukuran: number): void {
-  const s = ukuran / 48;
-  const kotak = (lx: number, ly: number, w: number, h: number, r: number, warna: RGB) =>
-    page.drawSvgPath(pathKotak(w * s, h * s, r * s), { x: x + lx * s, y: yAtas - ly * s, color: warna });
-
-  kotak(10.5, 37.5, 8, 7, 2.8, WARNA.biruMuda); // roda kiri
-  kotak(29.5, 37.5, 8, 7, 2.8, WARNA.biruMuda); // roda kanan
-  kotak(6, 4, 36, 36, 10, WARNA.putih); // badan
-  kotak(11, 10, 26, 14, 4, WARNA.navy); // kaca depan
-  kotak(20, 29.6, 8, 3, 1.5, WARNA.biruPucat); // grille
-  page.drawCircle({ x: x + 13.6 * s, y: yAtas - 31.1 * s, size: 2.7 * s, color: WARNA.amberLampu });
-  page.drawCircle({ x: x + 34.4 * s, y: yAtas - 31.1 * s, size: 2.7 * s, color: WARNA.amberLampu });
-}
-
-/** Ganti karakter di luar jangkauan WinAnsi agar Helvetica tidak error. */
-function aman(teks: string): string {
-  return teks.replace(/[^\x20-\x7E -ÿ–—‘’“”…·]/g, '-');
-}
-
-// ---------------------------------------------------------------------------
-// Konteks dokumen (kursor y + pindah halaman otomatis)
-// ---------------------------------------------------------------------------
-
-interface Ctx {
-  doc: PDFDocument;
-  page: PDFPage;
-  y: number;
-  font: PDFFont;
-  bold: PDFFont;
-  oblique: PDFFont;
-}
-
-function halamanBaru(ctx: Ctx): void {
-  ctx.page = ctx.doc.addPage([A4.lebar, A4.tinggi]);
-  ctx.y = A4.tinggi - MARGIN;
-}
-
-/** Pastikan sisa ruang cukup; bila tidak, lanjut ke halaman baru. */
-function pastikan(ctx: Ctx, tinggi: number): void {
-  if (ctx.y - tinggi < MARGIN + 26) halamanBaru(ctx);
-}
-
-function teks(
-  ctx: Ctx,
-  isi: string,
-  x: number,
-  y: number,
-  opsi: { size?: number; font?: PDFFont; color?: RGB } = {},
-): void {
-  ctx.page.drawText(aman(isi), {
-    x,
-    y,
-    size: opsi.size ?? 8.5,
-    font: opsi.font ?? ctx.font,
-    color: opsi.color ?? WARNA.teks,
-  });
-}
-
-function teksKanan(
-  ctx: Ctx,
-  isi: string,
-  xKanan: number,
-  y: number,
-  opsi: { size?: number; font?: PDFFont; color?: RGB } = {},
-): void {
-  const f = opsi.font ?? ctx.font;
-  const size = opsi.size ?? 8.5;
-  teks(ctx, isi, xKanan - f.widthOfTextAtSize(aman(isi), size), y, opsi);
-}
-
-function bungkus(font: PDFFont, isi: string, size: number, maxLebar: number): string[] {
-  const kata = aman(isi).split(/\s+/);
-  const baris: string[] = [];
-  let sekarang = '';
-  for (const k of kata) {
-    const coba = sekarang ? `${sekarang} ${k}` : k;
-    if (font.widthOfTextAtSize(coba, size) > maxLebar && sekarang) {
-      baris.push(sekarang);
-      sekarang = k;
-    } else {
-      sekarang = coba;
-    }
-  }
-  if (sekarang) baris.push(sekarang);
-  return baris;
-}
+import {
+  A4,
+  LEBAR_ISI,
+  MARGIN,
+  WARNA,
+  bungkus,
+  gambarFooter,
+  gambarHeaderPita,
+  pastikan,
+  pathKotak,
+  teks,
+  teksKanan,
+  type Ctx,
+} from './dasar';
 
 // ---------------------------------------------------------------------------
 // Bagian-bagian dokumen
 // ---------------------------------------------------------------------------
-
-function gambarHeader(ctx: Ctx, data: InspeksiDetailDto): void {
-  const tinggi = 74;
-  const yBawah = A4.tinggi - tinggi;
-  ctx.page.drawRectangle({ x: 0, y: yBawah, width: A4.lebar, height: tinggi, color: WARNA.navyGelap });
-
-  gambarLogo(ctx.page, MARGIN, A4.tinggi - 17, 42);
-  teks(ctx, 'SI-CEKAT', MARGIN + 52, A4.tinggi - 34, { size: 15, font: ctx.bold, color: WARNA.putih });
-  teks(ctx, 'Sistem Informasi Cek Kelaikan Angkutan Transportasi', MARGIN + 52, A4.tinggi - 46, {
-    size: 7,
-    color: WARNA.biruMuda,
-  });
-
-  const xKanan = A4.lebar - MARGIN;
-  teksKanan(ctx, 'LAPORAN INSPEKSI KESELAMATAN (RAMP CHECK)', xKanan, A4.tinggi - 26, {
-    size: 7.5,
-    font: ctx.bold,
-    color: WARNA.biruMuda,
-  });
-  teksKanan(ctx, data.nomor, xKanan, A4.tinggi - 42, { size: 14, font: ctx.bold, color: WARNA.putih });
-  teksKanan(ctx, formatTanggalLengkap(data.tanggal), xKanan, A4.tinggi - 56, { size: 8, color: WARNA.biruMuda });
-
-  ctx.y = yBawah - 14;
-}
 
 function gambarBannerStatus(ctx: Ctx, data: InspeksiDetailDto): void {
   const info = {
@@ -194,12 +49,10 @@ function gambarBannerStatus(ctx: Ctx, data: InspeksiDetailDto): void {
   teks(ctx, 'STATUS KELAIKAN', MARGIN + 14, ctx.y - 15, { size: 6.5, font: ctx.bold, color: WARNA.redup });
   teks(ctx, info.label, MARGIN + 14, ctx.y - 32, { size: 15, font: ctx.bold, color: info.warna });
 
-  // Skor di tengah
   const xSkor = MARGIN + LEBAR_ISI * 0.47;
   teks(ctx, 'SKOR KEPATUHAN', xSkor, ctx.y - 15, { size: 6.5, font: ctx.bold, color: WARNA.redup });
   teks(ctx, `${data.skorPersen}%`, xSkor, ctx.y - 33, { size: 16, font: ctx.bold, color: info.warna });
 
-  // Sanksi di kanan
   const xSanksi = MARGIN + LEBAR_ISI * 0.66;
   teks(ctx, 'TINDAKAN / SANKSI', xSanksi, ctx.y - 15, { size: 6.5, font: ctx.bold, color: WARNA.redup });
   const barisSanksi = bungkus(ctx.font, LABEL_SANKSI[data.sanksi] ?? data.sanksi, 8, LEBAR_ISI * 0.34 - 14);
@@ -266,19 +119,16 @@ function gambarHeaderKolom(ctx: Ctx): void {
   const h = 14;
   ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - h, width: LEBAR_ISI, height: h, color: WARNA.zebra });
   const yT = ctx.y - h + 4.5;
-  teks(ctx, 'NO', MARGIN + 4, yT, { size: 6.5, font: ctx.bold, color: WARNA.redup });
-  teks(ctx, 'PARAMETER UJI', MARGIN + KOLOM.no + 4, yT, { size: 6.5, font: ctx.bold, color: WARNA.redup });
-  teks(ctx, 'KODE', MARGIN + KOLOM.no + LEBAR_PARAM + 4, yT, { size: 6.5, font: ctx.bold, color: WARNA.redup });
-  teks(ctx, 'HASIL', MARGIN + KOLOM.no + LEBAR_PARAM + KOLOM.kode + 4, yT, {
-    size: 6.5,
-    font: ctx.bold,
-    color: WARNA.redup,
-  });
-  teks(ctx, 'KETERANGAN', MARGIN + KOLOM.no + LEBAR_PARAM + KOLOM.kode + KOLOM.hasil + 4, yT, {
-    size: 6.5,
-    font: ctx.bold,
-    color: WARNA.redup,
-  });
+  const kolomHeader: [string, number][] = [
+    ['NO', MARGIN + 4],
+    ['PARAMETER UJI', MARGIN + KOLOM.no + 4],
+    ['KODE', MARGIN + KOLOM.no + LEBAR_PARAM + 4],
+    ['HASIL', MARGIN + KOLOM.no + LEBAR_PARAM + KOLOM.kode + 4],
+    ['KETERANGAN', MARGIN + KOLOM.no + LEBAR_PARAM + KOLOM.kode + KOLOM.hasil + 4],
+  ];
+  for (const [label, x] of kolomHeader) {
+    teks(ctx, label, x, yT, { size: 6.5, font: ctx.bold, color: WARNA.redup });
+  }
   ctx.y -= h;
 }
 
@@ -318,9 +168,8 @@ function gambarTabelParameter(ctx: Ctx, data: InspeksiDetailDto): void {
     gambarHeaderKolom(ctx);
 
     for (const kelompok of seksi.kelompok) {
-      // Sub-judul kelompok (dilewati bila seksi hanya punya satu kelompok)
       if (seksi.kelompok.length > 1) {
-        pastikan(ctx, 12 + 15);
+        if (pastikan(ctx, 12 + 15)) gambarHeaderKolom(ctx);
         teks(ctx, `${kelompok.kode}. ${kelompok.judul}`, MARGIN + KOLOM.no + 4, ctx.y - 9.5, {
           size: 7,
           font: ctx.oblique,
@@ -333,7 +182,7 @@ function gambarTabelParameter(ctx: Ctx, data: InspeksiDetailDto): void {
         nomor++;
         const isian = isianByKode.get(master.kode);
         const h = 14.5;
-        pastikan(ctx, h);
+        if (pastikan(ctx, h)) gambarHeaderKolom(ctx);
 
         if (nomor % 2 === 0) {
           ctx.page.drawRectangle({ x: MARGIN, y: ctx.y - h, width: LEBAR_ISI, height: h, color: WARNA.zebra });
@@ -409,30 +258,6 @@ function gambarCatatanDanTtd(ctx: Ctx, data: InspeksiDetailDto): void {
   ctx.y -= tinggi;
 }
 
-function gambarFooter(doc: PDFDocument, font: PDFFont, nomor: string): void {
-  const halaman = doc.getPages();
-  halaman.forEach((page, i) => {
-    page.drawLine({
-      start: { x: MARGIN, y: 34 },
-      end: { x: A4.lebar - MARGIN, y: 34 },
-      thickness: 0.5,
-      color: WARNA.garis,
-    });
-    page.drawText(
-      aman(`Dokumen dibuat otomatis oleh SI-CEKAT · ${nomor} · dicetak ${formatWaktu(new Date())}`),
-      { x: MARGIN, y: 24, size: 6.5, font, color: WARNA.redup },
-    );
-    const label = `Halaman ${i + 1} dari ${halaman.length}`;
-    page.drawText(label, {
-      x: A4.lebar - MARGIN - font.widthOfTextAtSize(label, 6.5),
-      y: 24,
-      size: 6.5,
-      font,
-      color: WARNA.redup,
-    });
-  });
-}
-
 // ---------------------------------------------------------------------------
 // API publik
 // ---------------------------------------------------------------------------
@@ -449,35 +274,34 @@ export async function buatPdfInspeksi(data: InspeksiDetailDto): Promise<Uint8Arr
 
   const ctx: Ctx = { doc, page: doc.addPage([A4.lebar, A4.tinggi]), y: A4.tinggi, font, bold, oblique };
 
-  gambarHeader(ctx, data);
+  gambarHeaderPita(
+    ctx,
+    'LAPORAN INSPEKSI KESELAMATAN (RAMP CHECK)',
+    data.nomor,
+    formatTanggalLengkap(data.tanggal),
+  );
   gambarBannerStatus(ctx, data);
   gambarInfo(ctx, data);
   gambarTabelParameter(ctx, data);
 
-  // Tanda tangan (PNG data URL) — gagal parse tidak menggagalkan dokumen
-  let ttdPng: Uint8Array | null = null;
-  if (data.tandaTangan?.startsWith('data:image/png')) {
-    try {
-      const base64 = data.tandaTangan.split(',')[1];
-      ttdPng = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-    } catch {
-      ttdPng = null;
-    }
-  }
-
   const yTtdAtas = ctx.y;
   gambarCatatanDanTtd(ctx, data);
 
-  if (ttdPng) {
+  // Tanda tangan (PNG data URL) — gagal parse tidak menggagalkan dokumen
+  if (data.tandaTangan?.startsWith('data:image/png')) {
     try {
-      const png = await doc.embedPng(ttdPng);
-      // Skala proporsional ke kotak 110x40 di area tanda tangan
+      const base64 = data.tandaTangan.split(',')[1];
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const png = await doc.embedPng(bytes);
       const maks = { w: 110, h: 40 };
       const skala = Math.min(maks.w / png.width, maks.h / png.height);
-      const w = png.width * skala;
-      const h = png.height * skala;
       const xTtd = MARGIN + (LEBAR_ISI - 190) + 10;
-      ctx.page.drawImage(png, { x: xTtd + 14, y: yTtdAtas - 32 - h, width: w, height: h });
+      ctx.page.drawImage(png, {
+        x: xTtd + 14,
+        y: yTtdAtas - 32 - png.height * skala,
+        width: png.width * skala,
+        height: png.height * skala,
+      });
     } catch {
       // lanjut tanpa gambar tanda tangan
     }

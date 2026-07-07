@@ -94,8 +94,16 @@ export default function DetailArmadaPage({ params }: { params: Promise<{ id: str
                 <div className="flex justify-between py-1.5">
                   <dt className="text-slate-500">Status</dt>
                   <dd>
-                    <Badge tone={kendaraan.status === 'AKTIF' ? 'green' : 'slate'}>
-                      {kendaraan.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
+                    <Badge
+                      tone={
+                        kendaraan.status === 'AKTIF' ? 'green' : kendaraan.status === 'DITAHAN' ? 'red' : 'slate'
+                      }
+                    >
+                      {kendaraan.status === 'AKTIF'
+                        ? 'Aktif'
+                        : kendaraan.status === 'DITAHAN'
+                          ? 'Ditahan'
+                          : 'Nonaktif'}
                     </Badge>
                   </dd>
                 </div>

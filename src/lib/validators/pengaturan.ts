@@ -7,6 +7,7 @@ export const pengaturanUpdateSchema = z
     ambangDokumenHari: z.coerce.number().int().min(7).max(120),
     ambangDurasiDetik: z.coerce.number().int().min(30).max(1800),
     notifAktif: z.boolean(),
+    verifikasiKetat: z.boolean(),
     itemKritis: z
       .array(z.string())
       .refine(

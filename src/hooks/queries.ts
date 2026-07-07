@@ -8,6 +8,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, qs } from '@/lib/api/client';
 import type {
+  AkunAdminDto,
+  AuditListDto,
   InspeksiDetailDto,
   InspeksiListDto,
   KendaraanDto,
@@ -231,6 +233,53 @@ export function useHapusPerbaikan() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/api/perbaikan/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['perbaikan'] }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Akun admin
+// ---------------------------------------------------------------------------
+
+export function useAkunAdminList() {
+  return useQuery({
+    queryKey: ['akun-admin'],
+    queryFn: () => api.get<AkunAdminDto[]>('/api/akun'),
+  });
+}
+
+export function useSimpanAkunAdmin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id?: string; data: unknown }) =>
+      id ? api.patch<AkunAdminDto>(`/api/akun/${id}`, data) : api.post<AkunAdminDto>('/api/akun', data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['akun-admin'] }),
+  });
+}
+
+export function useHapusAkunAdmin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/api/akun/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['akun-admin'] }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Audit log
+// ---------------------------------------------------------------------------
+
+export interface AuditFilter {
+  page?: number;
+  entitas?: string;
+  aksi?: string;
+  dari?: string;
+  sampai?: string;
+}
+
+export function useAuditList(filter: AuditFilter = {}) {
+  return useQuery({
+    queryKey: ['audit', filter],
+    queryFn: () => api.get<AuditListDto>(`/api/audit${qs({ ...filter })}`),
   });
 }
 

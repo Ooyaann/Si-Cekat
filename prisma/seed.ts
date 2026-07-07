@@ -81,6 +81,7 @@ async function main() {
       { key: 'ambang_dokumen_hari', value: DEFAULT_SETTINGS.ambangDokumenHari },
       { key: 'ambang_durasi_detik', value: DEFAULT_SETTINGS.ambangDurasiDetik },
       { key: 'notif_aktif', value: DEFAULT_SETTINGS.notifAktif },
+      { key: 'verifikasi_ketat', value: DEFAULT_SETTINGS.verifikasiKetat },
       { key: 'item_kritis', value: DEFAULT_SETTINGS.itemKritis },
     ],
   });
