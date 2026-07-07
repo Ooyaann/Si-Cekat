@@ -26,23 +26,25 @@ Supir mengisi 31 parameter uji sesuai formulir resmi dari ponselnya; sistem meng
 - Hasil kelaikan (LAYAK / PERINGATAN / TIDAK LAYAK) langsung tampil setelah kirim
 - Riwayat inspeksi pribadi + unduh PDF formulir resmi yang terisi otomatis
 
-**Portal Admin**
+**Portal Admin** (dua peran: **Supervisor** kendali penuh, **Petugas** operasional harian)
 - Dashboard KPI (total inspeksi, layak/peringatan/tidak layak, rata-rata skor) + grafik tren harian
 - Riwayat semua inspeksi dengan filter & detail 31 parameter per seksi
-- Laporan berkala: tabel rekap lengkap 31 kolom parameter + ekspor **Excel/CSV**
+- Laporan berkala: tabel rekap lengkap 31 kolom parameter + ekspor **Excel/CSV/PDF**
 - Manajemen armada (CRUD + 4 dokumen: STUK/KIR, KP Reguler, KP Cadangan, Asuransi)
 - Manajemen supir (CRUD + akun login + penugasan bus)
 - Pelacak dokumen: masa berlaku dokumen kendaraan & SIM supir dengan penanda status
-- Pusat notifikasi: armada tidak layak, dokumen kedaluwarsa, indikasi pengisian terlalu cepat
-- Log perbaikan pasca-inspeksi bermasalah
-- Pengaturan sistem: ambang skor, ambang peringatan dokumen, daftar item kritis — tersimpan di database
+- Pusat notifikasi: armada tidak layak, dokumen kedaluwarsa, indikasi pengisian terlalu cepat, + opsi **Web Push** ke ponsel
+- Log perbaikan pasca-inspeksi bermasalah — **siklus tertutup**: armada tidak layak otomatis *ditahan* sampai perbaikan selesai
+- Riwayat aktivitas (audit log) & manajemen akun admin *(khusus Supervisor)*
+- Pengaturan sistem: ambang skor, ambang peringatan dokumen, daftar item kritis, mode verifikasi ketat *(khusus Supervisor)*
 
 **Integritas & transparansi**
 - Scoring dihitung server dari pengaturan di database — bukan di browser
 - Durasi pengisian dihitung server; pengisian mencurigakan (< ambang) ditandai
 - Data laporan (trayek, jenis angkutan) di-*snapshot* saat inspeksi — laporan lama tidak berubah saat master data diedit
-- Semua aksi tulis tercatat di `audit_log`
-- Supir dengan riwayat inspeksi tidak bisa dihapus (hanya dinonaktifkan)
+- Semua aksi tulis tercatat di `audit_log`, dapat ditelusuri di halaman Riwayat Aktivitas
+- Armada/supir dengan riwayat inspeksi tidak bisa dihapus (hanya dinonaktifkan)
+- Login dilindungi lockout (5× gagal → kunci 15 menit)
 
 ## Aturan Penilaian
 
@@ -128,12 +130,13 @@ npm run dev         # buka http://localhost:3000
 
 | Peran | Login | Kata sandi |
 | --- | --- | --- |
-| Admin | sesuai `SEED_ADMIN_USERNAME` | sesuai `SEED_ADMIN_PASSWORD` |
+| Supervisor | sesuai `SEED_ADMIN_USERNAME` | sesuai `SEED_ADMIN_PASSWORD` |
+| Petugas | `petugas` | `petugas123` |
 | Supir | `DRV-0001` (Budi Santoso) | PIN `1234` |
 | Supir | `DRV-0002` (Agus Setiawan) | PIN `5678` |
 | Supir | `DRV-0003` (Joko Prasetyo) | PIN `9012` |
 
-Supir juga bisa login memakai nomor SIM (dengan/tanpa tanda hubung).
+Supir juga bisa login memakai nomor SIM (dengan/tanpa tanda hubung). Supervisor & Petugas login lewat tab "Petugas Admin".
 
 ---
 
@@ -141,7 +144,7 @@ Supir juga bisa login memakai nomor SIM (dengan/tanpa tanda hubung).
 
 1. Push repository ke GitHub, lalu **Import Project** di [vercel.com](https://vercel.com)
 2. Framework terdeteksi otomatis (Next.js); build command bawaan sudah benar (`npm run build` sudah memanggil `prisma generate`)
-3. Tambahkan **Environment Variables**: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` (nilai sama seperti `.env`)
+3. Tambahkan **Environment Variables**: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` (nilai sama seperti `.env`). Untuk notifikasi Web Push (opsional), tambahkan juga `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 4. Deploy. Untuk migrasi database production, jalankan sekali dari mesin lokal:
    ```bash
    npm run db:deploy && npm run db:seed

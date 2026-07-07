@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ErrorState, EmptyState } from '@/components/ui/states';
 import { TabelSkeleton } from '@/components/ui/skeleton';
+import { KartuPush } from '@/components/notifikasi/kartu-push';
 import { formatRelatif } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -47,6 +48,10 @@ export default function PusatNotifikasiPage() {
           </>
         }
       />
+
+      <div className="mb-4">
+        <KartuPush />
+      </div>
 
       <Card>
         {isLoading ? (

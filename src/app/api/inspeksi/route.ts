@@ -7,6 +7,7 @@ import { ITEM_BY_KODE, isKondisiOk } from '@/lib/inspeksi/form-items';
 import { getSettings } from '@/lib/settings';
 import { nomorInspeksiBerikutnya, denganRetryKodeUnik } from '@/lib/kode';
 import { catatAudit } from '@/lib/audit';
+import { kirimPushKeAdmin } from '@/lib/push';
 
 /**
  * GET /api/inspeksi — daftar inspeksi (paginasi).
@@ -218,6 +219,15 @@ export const POST = handleApi(async (req) => {
       skor: hasil.skorPersen,
     },
   });
+
+  // Push ke perangkat admin/petugas saat armada dinyatakan tidak layak
+  if (hasil.statusFinal === 'TIDAK_LAYAK') {
+    await kirimPushKeAdmin({
+      judul: 'Armada Tidak Layak Jalan',
+      pesan: `Bus ${kendaraan.nomorPolisi} (${session.nama}) TIDAK LAYAK — ${inspeksi.nomor}, skor ${hasil.skorPersen}%.`,
+      href: `/admin/inspeksi/${inspeksi.id}`,
+    });
+  }
 
   return jsonOk({ ...inspeksi, itemBermasalah: hasil.itemBermasalah }, { status: 201 });
 });

@@ -40,11 +40,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  supir          Supir?
-  auditLogs      AuditLog[]
-  notifDibaca    NotifikasiBaca[]
-  notifState     NotifikasiState?
-  perbaikanInput Perbaikan[]      @relation("PerbaikanDicatatOleh")
+  supir             Supir?
+  auditLogs         AuditLog[]
+  notifDibaca       NotifikasiBaca[]
+  notifState        NotifikasiState?
+  pushSubscriptions PushSubscription[]
+  perbaikanInput    Perbaikan[]        @relation("PerbaikanDicatatOleh")
 
   @@map("users")
 }
@@ -270,6 +271,21 @@ model NotifikasiState {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notifikasi_state")
+}
+
+/// Langganan Web Push per perangkat admin/petugas (satu user bisa banyak perangkat).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscription")
 }
 
 // ---------------------------------------------------------------------------
