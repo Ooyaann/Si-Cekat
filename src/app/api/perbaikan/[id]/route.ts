@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { perbaikanUpdateSchema } from '@/lib/validators/perbaikan';
 import { getSettings } from '@/lib/settings';
 import { catatAudit } from '@/lib/audit';
@@ -37,7 +37,7 @@ async function cobaBebaskanKendaraan(
 
 /** PATCH /api/perbaikan/[id] — perbarui/selesaikan perbaikan (admin). */
 export const PATCH = handleApi<Params>(async (req, ctx) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
   const input = perbaikanUpdateSchema.parse(await readJson(req));
 
@@ -92,7 +92,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
  * kendaraan DITAHAN tidak boleh menggantung selamanya.
  */
 export const DELETE = handleApi<Params>(async (_req, ctx) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
 
   const { verifikasiKetat } = await getSettings();

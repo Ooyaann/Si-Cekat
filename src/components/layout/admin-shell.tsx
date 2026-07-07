@@ -60,6 +60,11 @@ const NAV: { group: string; items: { href: string; label: string; icon: React.El
   },
 ];
 
+type RoleAdmin = 'ADMIN' | 'PETUGAS';
+
+/** Menu yang hanya tampil untuk supervisor (ADMIN). */
+const HANYA_SUPERVISOR = new Set(['/admin/audit', '/admin/akun', '/admin/pengaturan']);
+
 /** Judul halaman aktif untuk topbar (item nav terpanjang yang cocok). */
 function judulHalaman(pathname: string): string {
   const semua = NAV.flatMap((g) => g.items);
@@ -72,7 +77,17 @@ function judulHalaman(pathname: string): string {
   return cocok.label;
 }
 
-function Sidebar({ pathname, onNavigate, nama }: { pathname: string; onNavigate?: () => void; nama: string }) {
+function Sidebar({
+  pathname,
+  onNavigate,
+  nama,
+  role,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+  nama: string;
+  role: RoleAdmin;
+}) {
   return (
     <div className="flex h-full flex-col bg-primary-950 text-primary-100">
       <div className="px-5 py-5">
@@ -86,7 +101,9 @@ function Sidebar({ pathname, onNavigate, nama }: { pathname: string; onNavigate?
               {grup.group}
             </p>
             <ul className="space-y-0.5">
-              {grup.items.map((item) => {
+              {grup.items
+                .filter((item) => role === 'ADMIN' || !HANYA_SUPERVISOR.has(item.href))
+                .map((item) => {
                 const aktif = pathname.startsWith(item.href);
                 return (
                   <li key={item.href} className="relative">
@@ -125,14 +142,24 @@ function Sidebar({ pathname, onNavigate, nama }: { pathname: string; onNavigate?
         </span>
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-white">{nama}</p>
-          <p className="text-[10px] text-primary-400">Administrator</p>
+          <p className="text-[10px] text-primary-400">
+            {role === 'ADMIN' ? 'Supervisor' : 'Petugas'}
+          </p>
         </div>
       </div>
     </div>
   );
 }
 
-export function AdminShell({ nama, children }: { nama: string; children: React.ReactNode }) {
+export function AdminShell({
+  nama,
+  role,
+  children,
+}: {
+  nama: string;
+  role: RoleAdmin;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
@@ -152,7 +179,7 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
     <div className="min-h-dvh lg:pl-64 bg-slate-50/50">
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/80 bg-primary-950 shadow-[4px_0_20px_rgba(0,0,0,0.03)] lg:block">
-        <Sidebar pathname={pathname} nama={nama} />
+        <Sidebar pathname={pathname} nama={nama} role={role} />
       </aside>
 
       {/* Drawer mobile */}
@@ -165,7 +192,7 @@ export function AdminShell({ nama, children }: { nama: string; children: React.R
             transition={{ type: 'spring', stiffness: 400, damping: 36 }}
             className="absolute inset-y-0 left-0 w-72"
           >
-            <Sidebar pathname={pathname} nama={nama} onNavigate={() => setDrawer(false)} />
+            <Sidebar pathname={pathname} nama={nama} role={role} onNavigate={() => setDrawer(false)} />
             <button
               type="button"
               aria-label="Tutup menu"

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { kendaraanUpdateSchema } from '@/lib/validators/kendaraan';
 import { catatAudit } from '@/lib/audit';
 
@@ -10,7 +10,7 @@ const JENIS_DOKUMEN = ['STUK', 'KP_REGULER', 'KP_CADANGAN', 'ASURANSI'] as const
 
 /** GET /api/kendaraan/[id] — detail armada + dokumen + riwayat inspeksi terakhir (admin). */
 export const GET = handleApi<Params>(async (_req, ctx) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
 
   const kendaraan = await db.kendaraan.findUnique({
@@ -45,7 +45,7 @@ export const GET = handleApi<Params>(async (_req, ctx) => {
 
 /** PATCH /api/kendaraan/[id] — perbarui data armada; dokumen di-upsert per jenis (admin). */
 export const PATCH = handleApi<Params>(async (req, ctx) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
   const input = kendaraanUpdateSchema.parse(await readJson(req));
 
@@ -109,6 +109,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
  * Armada dengan riwayat inspeksi tidak bisa dihapus — nonaktifkan saja.
  */
 export const DELETE = handleApi<Params>(async (_req, ctx) => {
+  // Hapus permanen hanya untuk supervisor
   const session = await requireAuth('ADMIN');
   const { id } = await ctx.params;
 

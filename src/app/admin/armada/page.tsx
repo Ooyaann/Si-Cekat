@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useHapusKendaraan, useKendaraanList } from '@/hooks/queries';
+import { useHapusKendaraan, useKendaraanList, useMe } from '@/hooks/queries';
 import { ApiFetchError } from '@/lib/api/client';
 import type { KendaraanDto } from '@/lib/types';
 import { PageHeader } from '@/components/ui/page-header';
@@ -44,6 +44,8 @@ export default function ManajemenArmadaPage() {
   const [hapusTarget, setHapusTarget] = useState<KendaraanDto | null>(null);
   const hapus = useHapusKendaraan();
   const { toast } = useToast();
+  const { data: me } = useMe();
+  const bolehHapus = me?.role === 'ADMIN'; // hapus permanen khusus supervisor
 
   const daftarTahun = useMemo(() => {
     const set = new Set((data ?? []).map((k) => k.tahun));
@@ -148,14 +150,16 @@ export default function ManajemenArmadaPage() {
                     >
                       <Pencil className="size-4" />
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Hapus ${k.nomorPolisi}`}
-                      onClick={() => setHapusTarget(k)}
-                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    {bolehHapus && (
+                      <button
+                        type="button"
+                        aria-label={`Hapus ${k.nomorPolisi}`}
+                        onClick={() => setHapusTarget(k)}
+                        className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -221,14 +225,16 @@ export default function ManajemenArmadaPage() {
                         >
                           <Pencil className="size-4" />
                         </button>
-                        <button
-                          type="button"
-                          aria-label={`Hapus ${k.nomorPolisi}`}
-                          onClick={() => setHapusTarget(k)}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                        {bolehHapus && (
+                          <button
+                            type="button"
+                            aria-label={`Hapus ${k.nomorPolisi}`}
+                            onClick={() => setHapusTarget(k)}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        )}
                       </div>
                     </Td>
                   </Tr>

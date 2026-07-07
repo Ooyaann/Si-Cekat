@@ -13,7 +13,7 @@ export interface MeDto {
   id: string;
   username: string;
   nama: string;
-  role: 'ADMIN' | 'SUPIR';
+  role: 'ADMIN' | 'PETUGAS' | 'SUPIR';
   supir: {
     id: string;
     kode: string;
@@ -249,6 +249,7 @@ export interface AkunAdminDto {
   id: string;
   username: string;
   nama: string;
+  role: 'ADMIN' | 'PETUGAS';
   createdAt: string;
   terkunciSampai: string | null;
 }
@@ -260,7 +261,7 @@ export interface AuditRowDto {
   entitasId: string | null;
   detail: Record<string, unknown> | null;
   createdAt: string;
-  user: { nama: string; username: string; role: 'ADMIN' | 'SUPIR' } | null;
+  user: { nama: string; username: string; role: 'ADMIN' | 'PETUGAS' | 'SUPIR' } | null;
 }
 
 export interface AuditListDto {

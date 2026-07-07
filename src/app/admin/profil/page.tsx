@@ -29,8 +29,8 @@ export default function ProfilAdminPage() {
               <div>
                 <p className="text-base font-bold text-slate-900">{data.nama}</p>
                 <p className="font-mono text-xs text-slate-500">@{data.username}</p>
-                <Badge tone="blue" className="mt-1.5">
-                  Administrator
+                <Badge tone={data.role === 'ADMIN' ? 'blue' : 'slate'} className="mt-1.5">
+                  {data.role === 'ADMIN' ? 'Supervisor' : 'Petugas'}
                 </Badge>
               </div>
             </div>

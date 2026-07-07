@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { Field, Input } from '@/components/ui/input';
+import { Field, Input, Select } from '@/components/ui/input';
 import { Table, THead, Th, TBody, Tr, Td } from '@/components/ui/table';
 import { ErrorState, EmptyState } from '@/components/ui/states';
 import { TabelSkeleton } from '@/components/ui/skeleton';
@@ -72,6 +72,7 @@ export default function AkunAdminPage() {
               <THead>
                 <Th>Nama</Th>
                 <Th>Username</Th>
+                <Th>Peran</Th>
                 <Th>Dibuat</Th>
                 <Th>Status</Th>
                 <Th className="text-right">Aksi</Th>
@@ -92,6 +93,11 @@ export default function AkunAdminPage() {
                         )}
                       </Td>
                       <Td className="font-mono text-xs">{akun.username}</Td>
+                      <Td>
+                        <Badge tone={akun.role === 'ADMIN' ? 'blue' : 'slate'}>
+                          {akun.role === 'ADMIN' ? 'Supervisor' : 'Petugas'}
+                        </Badge>
+                      </Td>
                       <Td className="tnum text-xs">{formatTanggal(akun.createdAt)}</Td>
                       <Td>
                         {terkunci ? (
@@ -168,6 +174,7 @@ function FormAkunDialog({
   const [nama, setNama] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'ADMIN' | 'PETUGAS'>('PETUGAS');
   const [error, setError] = useState('');
   const simpan = useSimpanAkunAdmin();
   const { toast } = useToast();
@@ -177,6 +184,7 @@ function FormAkunDialog({
       setNama(akun?.nama ?? '');
       setUsername(akun?.username ?? '');
       setPassword('');
+      setRole('PETUGAS');
       setError('');
     }
   }, [open, akun]);
@@ -186,13 +194,13 @@ function FormAkunDialog({
     setError('');
     const payload = akun
       ? { nama, ...(password ? { password } : {}) }
-      : { nama, username, password };
+      : { nama, username, password, role };
 
     simpan.mutate(
       { id: akun?.id, data: payload },
       {
         onSuccess: () => {
-          toast('sukses', akun ? 'Akun diperbarui' : 'Admin baru ditambahkan');
+          toast('sukses', akun ? 'Akun diperbarui' : 'Akun baru ditambahkan');
           onClose();
         },
         onError: (err) => setError(err instanceof ApiFetchError ? err.message : 'Gagal menyimpan'),
@@ -204,7 +212,7 @@ function FormAkunDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={akun ? `Ubah Akun ${akun.username}` : 'Tambah Admin Baru'}
+      title={akun ? `Ubah Akun ${akun.username}` : 'Tambah Akun Baru'}
       description={akun ? 'Kosongkan password bila tidak ingin meresetnya' : undefined}
       footer={
         <>
@@ -227,15 +235,31 @@ function FormAkunDialog({
           <Input id="akun-nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
         </Field>
         {!akun && (
-          <Field label="Username" htmlFor="akun-username" required hint="3-30 karakter, tanpa spasi">
-            <Input
-              id="akun-username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value.toLowerCase())}
-              className="font-mono"
-              required
-            />
-          </Field>
+          <>
+            <Field label="Username" htmlFor="akun-username" required hint="3-30 karakter, tanpa spasi">
+              <Input
+                id="akun-username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                className="font-mono"
+                required
+              />
+            </Field>
+            <Field
+              label="Peran"
+              htmlFor="akun-role"
+              hint="Petugas: operasional harian. Supervisor: kendali penuh (pengaturan, akun, audit, hapus)."
+            >
+              <Select
+                id="akun-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'ADMIN' | 'PETUGAS')}
+              >
+                <option value="PETUGAS">Petugas</option>
+                <option value="ADMIN">Supervisor</option>
+              </Select>
+            </Field>
+          </>
         )}
         <Field
           label={akun ? 'Password Baru (opsional)' : 'Password'}

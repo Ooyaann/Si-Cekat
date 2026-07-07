@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { hashPassword } from '@/lib/auth/password';
 import { supirUpdateSchema } from '@/lib/validators/supir';
 import { catatAudit } from '@/lib/audit';
@@ -9,7 +9,7 @@ type Params = { id: string };
 
 /** GET /api/supir/[id] — detail supir + ringkasan inspeksi terakhir (admin). */
 export const GET = handleApi<Params>(async (_req, ctx) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
 
   const supir = await db.supir.findUnique({
@@ -39,7 +39,7 @@ export const GET = handleApi<Params>(async (_req, ctx) => {
 
 /** PATCH /api/supir/[id] — perbarui data supir; PIN hanya diganti bila dikirim (admin). */
 export const PATCH = handleApi<Params>(async (req, ctx) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const { id } = await ctx.params;
   const input = supirUpdateSchema.parse(await readJson(req));
 
@@ -92,6 +92,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
  * nonaktifkan saja lewat PATCH status.
  */
 export const DELETE = handleApi<Params>(async (_req, ctx) => {
+  // Hapus permanen hanya untuk supervisor
   const session = await requireAuth('ADMIN');
   const { id } = await ctx.params;
 

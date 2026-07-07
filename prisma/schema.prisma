@@ -23,7 +23,8 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 enum Role {
-  ADMIN
+  ADMIN // supervisor — kendali penuh
+  PETUGAS // admin operasional — tanpa pengaturan sistem, akun, audit, & hapus permanen
   SUPIR
 }
 

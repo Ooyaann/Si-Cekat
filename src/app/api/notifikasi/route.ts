@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { getNotifikasiUntukAdmin } from '@/lib/notifikasi';
 
 /** GET /api/notifikasi — pusat notifikasi admin (diturunkan dari data terkini). */
 export const GET = handleApi(async () => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const daftar = await getNotifikasiUntukAdmin(session.id);
   return jsonOk({
     daftar,
@@ -22,7 +22,7 @@ const aksiSchema = z.discriminatedUnion('aksi', [
 
 /** POST /api/notifikasi — tandai dibaca / baca semua / bersihkan semua. */
 export const POST = handleApi(async (req) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const input = aksiSchema.parse(await readJson(req));
 
   if (input.aksi === 'baca') {

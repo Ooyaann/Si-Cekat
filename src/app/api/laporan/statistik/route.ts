@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { getSettings } from '@/lib/settings';
 
 const MS_PER_HARI = 1000 * 60 * 60 * 24;
@@ -10,7 +10,7 @@ const MS_PER_HARI = 1000 * 60 * 60 * 24;
  * Semua agregasi dihitung database, bukan di browser.
  */
 export const GET = handleApi(async (req) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const url = new URL(req.url);
   const hariParam = Number(url.searchParams.get('hari') ?? 30);
   const hari = [7, 30, 90, 365].includes(hariParam) ? hariParam : 30;

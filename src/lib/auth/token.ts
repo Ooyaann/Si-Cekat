@@ -7,7 +7,7 @@ import { SignJWT, jwtVerify } from 'jose';
 export interface SessionUser {
   /** users.id */
   id: string;
-  role: 'ADMIN' | 'SUPIR';
+  role: 'ADMIN' | 'PETUGAS' | 'SUPIR';
   nama: string;
   username: string;
   /** supir.id — hanya terisi untuk role SUPIR */

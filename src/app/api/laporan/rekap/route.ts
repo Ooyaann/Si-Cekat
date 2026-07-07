@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { handleApi, jsonOk } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 
 const rekapQuerySchema = z.object({
   dari: z.coerce.date().optional(),
@@ -22,7 +22,7 @@ const MAKS_BARIS = 2000;
  * rekapitulasi dan ekspor Excel/CSV. Default: 30 hari terakhir.
  */
 export const GET = handleApi(async (req) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const url = new URL(req.url);
   const query = rekapQuerySchema.parse(Object.fromEntries(url.searchParams));
 

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { perbaikanCreateSchema } from '@/lib/validators/perbaikan';
 import { ITEM_BY_KODE } from '@/lib/inspeksi/form-items';
 import { catatAudit } from '@/lib/audit';
@@ -13,7 +13,7 @@ const INCLUDE_PERBAIKAN = {
 
 /** GET /api/perbaikan — log perbaikan (admin). ?status=MENUNGGU|SELESAI */
 export const GET = handleApi(async (req) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const url = new URL(req.url);
   const status = url.searchParams.get('status');
 
@@ -28,7 +28,7 @@ export const GET = handleApi(async (req) => {
 
 /** POST /api/perbaikan — catat tindakan perbaikan baru (admin). */
 export const POST = handleApi(async (req) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const input = perbaikanCreateSchema.parse(await readJson(req));
 
   const kendaraan = await db.kendaraan.findUnique({

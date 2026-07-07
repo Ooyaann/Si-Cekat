@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useHapusSupir, useSupirList } from '@/hooks/queries';
+import { useHapusSupir, useSupirList, useMe } from '@/hooks/queries';
 import { ApiFetchError } from '@/lib/api/client';
 import type { SupirDto } from '@/lib/types';
 import { PageHeader } from '@/components/ui/page-header';
@@ -40,6 +40,8 @@ export default function ManajemenSupirPage() {
   const [hapusTarget, setHapusTarget] = useState<SupirDto | null>(null);
   const hapus = useHapusSupir();
   const { toast } = useToast();
+  const { data: me } = useMe();
+  const bolehHapus = me?.role === 'ADMIN'; // hapus permanen khusus supervisor
 
   const konfirmasiHapus = () => {
     if (!hapusTarget) return;
@@ -130,14 +132,16 @@ export default function ManajemenSupirPage() {
                     >
                       <Pencil className="size-4" />
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Hapus ${s.user.nama}`}
-                      onClick={() => setHapusTarget(s)}
-                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    {bolehHapus && (
+                      <button
+                        type="button"
+                        aria-label={`Hapus ${s.user.nama}`}
+                        onClick={() => setHapusTarget(s)}
+                        className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -200,14 +204,16 @@ export default function ManajemenSupirPage() {
                         >
                           <Pencil className="size-4" />
                         </button>
-                        <button
-                          type="button"
-                          aria-label={`Hapus ${s.user.nama}`}
-                          onClick={() => setHapusTarget(s)}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                        {bolehHapus && (
+                          <button
+                            type="button"
+                            aria-label={`Hapus ${s.user.nama}`}
+                            onClick={() => setHapusTarget(s)}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        )}
                       </div>
                     </Td>
                   </Tr>

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { kendaraanCreateSchema } from '@/lib/validators/kendaraan';
 import { kodeKendaraanBerikutnya, denganRetryKodeUnik } from '@/lib/kode';
 import { catatAudit } from '@/lib/audit';
@@ -77,7 +77,7 @@ export const GET = handleApi(async (req) => {
 
 /** POST /api/kendaraan — daftarkan armada baru + dokumennya (admin). */
 export const POST = handleApi(async (req) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const input = kendaraanCreateSchema.parse(await readJson(req));
 
   const kendaraan = await denganRetryKodeUnik(async () => {

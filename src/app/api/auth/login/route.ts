@@ -66,15 +66,16 @@ export const POST = handleApi(async (req) => {
   let sessionUser: SessionUser;
 
   if (mode === 'admin') {
+    // Tab "Petugas Admin" melayani supervisor (ADMIN) dan petugas (PETUGAS)
     const user = await db.user.findUnique({ where: { username: identifier } });
-    if (!user || user.role !== 'ADMIN') throw new ApiError(401, 'Username atau password salah');
+    if (!user || user.role === 'SUPIR') throw new ApiError(401, 'Username atau password salah');
     pastikanTidakTerkunci(user);
     if (!(await verifyPassword(password, user.passwordHash))) {
       await catatLoginGagal(user.id, user.gagalLogin);
       throw new ApiError(401, 'Username atau password salah');
     }
     await catatLoginSukses(user);
-    sessionUser = { id: user.id, role: 'ADMIN', nama: user.nama, username: user.username };
+    sessionUser = { id: user.id, role: user.role, nama: user.nama, username: user.username };
   } else {
     const supir = await cariSupir(identifier);
     if (!supir) throw new ApiError(401, 'ID/Nomor SIM atau PIN salah');

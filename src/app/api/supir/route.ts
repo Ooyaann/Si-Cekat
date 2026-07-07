@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk, readJson, ApiError } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { hashPassword } from '@/lib/auth/password';
 import { supirCreateSchema } from '@/lib/validators/supir';
 import { kodeSupirBerikutnya, denganRetryKodeUnik } from '@/lib/kode';
@@ -23,7 +23,7 @@ const SELECT_SUPIR = {
 
 /** GET /api/supir — daftar supir (admin). ?q= cari nama/kode/SIM, ?status= */
 export const GET = handleApi(async (req) => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const url = new URL(req.url);
   const q = url.searchParams.get('q')?.trim();
   const status = url.searchParams.get('status');
@@ -50,7 +50,7 @@ export const GET = handleApi(async (req) => {
 
 /** POST /api/supir — daftarkan supir baru beserta akun loginnya (admin). */
 export const POST = handleApi(async (req) => {
-  const session = await requireAuth('ADMIN');
+  const session = await requireAuth(AREA_ADMIN);
   const input = supirCreateSchema.parse(await readJson(req));
 
   if (input.kendaraanAktifId) {

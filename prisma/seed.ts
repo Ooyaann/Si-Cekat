@@ -101,6 +101,17 @@ async function main() {
     },
   });
 
+  // Akun petugas contoh (operasional harian, tanpa akses sistem)
+  console.log('Membuat akun petugas "petugas"...');
+  await db.user.create({
+    data: {
+      username: 'petugas',
+      passwordHash: await hashPassword('petugas123'),
+      role: 'PETUGAS',
+      nama: 'Petugas Lapangan',
+    },
+  });
+
   // -------------------------------------------------------------------------
   // Armada
   // -------------------------------------------------------------------------

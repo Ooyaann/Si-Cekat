@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { handleApi, jsonOk } from '@/lib/api/http';
-import { requireAuth } from '@/lib/api/guard';
+import { AREA_ADMIN, requireAuth } from '@/lib/api/guard';
 import { getSettings } from '@/lib/settings';
 
 const MS_PER_HARI = 1000 * 60 * 60 * 24;
@@ -21,7 +21,7 @@ function statusDokumen(berlakuSampai: Date | null, ambangHari: number): { sisaHa
  * dan status yang sudah dihitung server berdasarkan ambang pengaturan.
  */
 export const GET = handleApi(async () => {
-  await requireAuth('ADMIN');
+  await requireAuth(AREA_ADMIN);
   const settings = await getSettings();
 
   const [kendaraanRows, supirRows] = await Promise.all([

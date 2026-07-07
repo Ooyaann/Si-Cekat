@@ -13,28 +13,30 @@ export const akunAdminCreateSchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9_.-]{3,30}$/, 'Username 3-30 karakter: huruf/angka/titik/strip/garis bawah'),
   password: z.string().min(6, 'Password minimal 6 karakter').max(100),
+  role: z.enum(['ADMIN', 'PETUGAS']).default('PETUGAS'),
 });
 
 const SELECT_AKUN = {
   id: true,
   username: true,
   nama: true,
+  role: true,
   createdAt: true,
   terkunciSampai: true,
 } as const;
 
-/** GET /api/akun — daftar akun administrator. */
+/** GET /api/akun — daftar akun supervisor & petugas. */
 export const GET = handleApi(async () => {
   await requireAuth('ADMIN');
   const rows = await db.user.findMany({
-    where: { role: 'ADMIN' },
+    where: { role: { in: ['ADMIN', 'PETUGAS'] } },
     select: SELECT_AKUN,
     orderBy: { createdAt: 'asc' },
   });
   return jsonOk(rows);
 });
 
-/** POST /api/akun — tambah administrator baru. */
+/** POST /api/akun — tambah supervisor/petugas baru. */
 export const POST = handleApi(async (req) => {
   const session = await requireAuth('ADMIN');
   const input = akunAdminCreateSchema.parse(await readJson(req));
@@ -44,7 +46,7 @@ export const POST = handleApi(async (req) => {
       username: input.username,
       nama: input.nama,
       passwordHash: await hashPassword(input.password),
-      role: 'ADMIN',
+      role: input.role,
     },
     select: SELECT_AKUN,
   });

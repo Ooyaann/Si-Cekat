@@ -19,7 +19,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
   const input = akunAdminUpdateSchema.parse(await readJson(req));
 
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true } });
-  if (!target || target.role !== 'ADMIN') throw new ApiError(404, 'Akun admin tidak ditemukan');
+  if (!target || target.role === 'SUPIR') throw new ApiError(404, 'Akun admin tidak ditemukan');
 
   const akun = await db.user.update({
     where: { id },
@@ -29,7 +29,7 @@ export const PATCH = handleApi<Params>(async (req, ctx) => {
         ? { passwordHash: await hashPassword(input.password), gagalLogin: 0, terkunciSampai: null }
         : {}),
     },
-    select: { id: true, username: true, nama: true, createdAt: true, terkunciSampai: true },
+    select: { id: true, username: true, nama: true, role: true, createdAt: true, terkunciSampai: true },
   });
 
   await catatAudit({
@@ -53,11 +53,13 @@ export const DELETE = handleApi<Params>(async (_req, ctx) => {
   }
 
   const target = await db.user.findUnique({ where: { id }, select: { role: true, username: true } });
-  if (!target || target.role !== 'ADMIN') throw new ApiError(404, 'Akun admin tidak ditemukan');
+  if (!target || target.role === 'SUPIR') throw new ApiError(404, 'Akun admin tidak ditemukan');
 
-  const jumlahAdmin = await db.user.count({ where: { role: 'ADMIN' } });
-  if (jumlahAdmin <= 1) {
-    throw new ApiError(409, 'Tidak bisa menghapus admin terakhir');
+  if (target.role === 'ADMIN') {
+    const jumlahSupervisor = await db.user.count({ where: { role: 'ADMIN' } });
+    if (jumlahSupervisor <= 1) {
+      throw new ApiError(409, 'Tidak bisa menghapus supervisor terakhir');
+    }
   }
 
   await db.user.delete({ where: { id } });
